@@ -3,7 +3,6 @@
 #include "misc/floatcmp.h"
 
 #include <cmath>
-#include <system_error>
 
 const Medium& Scene::getGlobalMedium() const {
     // keep a valid fallback so an empty scene (or a removed global medium)
@@ -229,10 +228,5 @@ void Scene::clear() {
     global_medium = nullptr;
     bvh_root.reset();
     next_id = 0;
-
-    std::error_code ec;
-    for(const auto& path : temp_assets)
-        std::filesystem::remove(path, ec);
-    temp_assets.clear();
 }
 

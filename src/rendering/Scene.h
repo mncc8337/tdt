@@ -2,7 +2,6 @@
 
 #include <vector>
 #include <memory>
-#include <filesystem>
 
 #include "Hittable.h"
 #include "Material.h"
@@ -33,10 +32,6 @@ private:
 
     // ids are per-scene now, no longer a global counter in NamedElement
     unsigned next_id = 0;
-
-    // assets unpacked from a saved scene live in the system temp directory;
-    // the paths are tracked here so they can be cleaned up
-    std::vector<std::filesystem::path> temp_assets;
 
     template <typename Item>
     Item* findOwned(const std::vector<std::unique_ptr<Item>>& items, const Item* item);

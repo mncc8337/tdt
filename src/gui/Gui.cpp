@@ -16,6 +16,9 @@
 #include "rendering/SceneLoader.h"
 #include "rendering/Texture.h"
 #include "rendering/texture/SolidTexture.h"
+#include "rendering/texture/ImageTexture.h"
+#include "rendering/hittable/Mesh.h"
+#include "rendering/hittable/Sphere.h"
 #include "rendering/Material.h"
 #include "rendering/material/Metal.h"
 #include "rendering/material/Matte.h"
@@ -23,6 +26,20 @@
 #include "rendering/material/Light.h"
 #include "rendering/Medium.h"
 #include "rendering/medium/Homogeneous.h"
+
+namespace {
+std::filesystem::path sceneFileDirectory(const std::filesystem::path& scene_file) {
+    if(scene_file.empty())
+        return {};
+    return std::filesystem::absolute(scene_file).parent_path();
+}
+
+const nfdnchar_t* dialogDefaultPath(const std::filesystem::path& directory) {
+    if(directory.empty())
+        return nullptr;
+    return directory.c_str();
+}
+} // namespace
 
 sf::VideoMode Gui::initialWindowSize() {
     sf::VideoMode desktop = sf::VideoMode::getDesktopMode();
@@ -162,8 +179,9 @@ void Gui::saveWithDialog() {
     NFD::Guard nfdGuard;
     NFD::UniquePath outPath;
     nfdfilteritem_t filterItem[] = {{"Image", "png,jpg,bmp,tga"}};
+    const nfdnchar_t* default_path = dialogDefaultPath(scene_directory);
 
-    nfdresult_t result = NFD::SaveDialog(outPath, filterItem, 1);
+    nfdresult_t result = NFD::SaveDialog(outPath, filterItem, 1, default_path);
     if(result == NFD_OKAY) {
         save(outPath.get());
     } else if(result == NFD_CANCEL) {
@@ -177,15 +195,17 @@ void Gui::saveSceneWithDialog() {
     NFD::Guard nfdGuard;
     NFD::UniquePath outPath;
     nfdfilteritem_t filterItem[] = {{"Scene", "tdt"}};
+    const nfdnchar_t* default_path = dialogDefaultPath(scene_directory);
 
-    nfdresult_t result = NFD::SaveDialog(outPath, filterItem, 1);
+    nfdresult_t result = NFD::SaveDialog(outPath, filterItem, 1, default_path);
     if(result == NFD_OKAY) {
         std::filesystem::path path = outPath.get();
         if(path.extension().empty())
-            path.replace_extension(".tdt");
+            path.replace_extension(".json");
         // saving only reads the scene, but it still needs a stable snapshot
         std::lock_guard<std::mutex> lock(scene_mutex);
-        SceneLoader::save(scene, path, &camera);
+        if(SceneLoader::save(scene, path, &camera))
+            scene_directory = sceneFileDirectory(path);
     } else if(result == NFD_CANCEL) {
         // do nothing
     } else {
@@ -197,13 +217,15 @@ void Gui::loadSceneWithDialog() {
     NFD::Guard nfdGuard;
     NFD::UniquePath inPath;
     nfdfilteritem_t filterItem[] = {{"Scene", "tdt"}};
+    const nfdnchar_t* default_path = dialogDefaultPath(scene_directory);
 
-    nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1);
+    nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path);
     if(result == NFD_OKAY) {
         // queued like other scene edits: applyPendingActions holds the mutex,
         // so the old scene is deallocated only after the current pass ends.
         postAction([this, path = std::filesystem::path(inPath.get())]() {
             if(SceneLoader::load(scene, path, &camera)) {
+                scene_directory = sceneFileDirectory(path);
                 // every element pointer held by the GUI belonged to the
                 // old scene and is dangling now
                 resetSelection();
@@ -214,6 +236,93 @@ void Gui::loadSceneWithDialog() {
     } else {
         printf("Error: %s\n", NFD::GetError());
     }
+}
+
+void Gui::createSphere() {
+    postAction([this]() {
+        const Hittable& sphereRef = scene.addObject<Sphere>("Sphere", nullptr);
+        Hittable* sphere = const_cast<Hittable*>(&sphereRef);
+        // place at origin
+        Transform t = sphere->getTransform();
+        t.move(Vec3(0, 0, 0));
+        scene.set_transform(sphere, t);
+        setSelectedObject(sphere);
+    });
+}
+
+void Gui::createMesh() {
+    NFD::Guard nfdGuard;
+    NFD::UniquePath inPath;
+    nfdfilteritem_t filterItem[] = {{"OBJ mesh", "obj"}};
+    const nfdnchar_t* default_path = dialogDefaultPath(scene_directory);
+
+    nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path);
+    if(result == NFD_OKAY) {
+        std::filesystem::path p(inPath.get());
+        postAction([this, p]() {
+            try {
+                const Hittable& meshRef = scene.addObject<Mesh>(p.stem().string(), nullptr, p.string());
+                setSelectedObject(&meshRef);
+            } catch (const std::exception& e) {
+                printf("Failed to load mesh: %s\n", e.what());
+            }
+        });
+    } else if(result == NFD_CANCEL) {
+        // do nothing
+    } else {
+        printf("Error: %s\n", NFD::GetError());
+    }
+}
+
+void Gui::createMaterial() {
+    // Create a default Matte material with an available/created texture if possible.
+    postAction([this]() {
+        // ensure at least one texture exists
+        if(scene.getTextures().empty())
+            scene.addTexture<ColorTexture>("Default color", Color(1.0f));
+
+        const Texture* tex = scene.getTextures().front().get();
+        Material& m = scene.addMaterial<Matte>("Matte", const_cast<Texture*>(tex));
+        setSelectedMaterial(&m);
+    });
+}
+
+void Gui::createColorTexture() {
+    postAction([this]() {
+        Texture& t = scene.addTexture<ColorTexture>("Color", Color(1.0f));
+        setSelectedTexture(&t);
+    });
+}
+
+void Gui::createImageTexture() {
+    NFD::Guard nfdGuard;
+    NFD::UniquePath inPath;
+    nfdfilteritem_t filterItem[] = {{"Image", "png,jpg,jpeg,bmp,tga"}};
+    const nfdnchar_t* default_path = dialogDefaultPath(scene_directory);
+
+    nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path);
+    if(result == NFD_OKAY) {
+        std::filesystem::path p(inPath.get());
+        postAction([this, p]() {
+            try {
+                Texture& t = scene.addTexture<ImageTexture>(p.stem().string(), p.string());
+                setSelectedTexture(&t);
+            } catch (const std::exception& e) {
+                printf("Failed to load image texture: %s\n", e.what());
+            }
+        });
+    } else if(result == NFD_CANCEL) {
+        // do nothing
+    } else {
+        printf("Error: %s\n", NFD::GetError());
+    }
+}
+
+void Gui::createMedium() {
+    postAction([this]() {
+        Medium& m = scene.addMedium<Homogeneous>("Medium", 1.0f, Color(0.0f), Color(0.0f), 1.0f);
+        setSelectedMedium(&m);
+    });
 }
 
 // selecting hierachy:
@@ -515,23 +624,65 @@ void Gui::drawListingWindow() {
 
     if(ImGui::BeginTabBar("##listing_tabs", ImGuiTabBarFlags_Reorderable)) {
         if(ImGui::BeginTabItem("Objects")) {
-            drawListing("object", scene.getObjects(), selected_object,
-                [this](const Hittable* object, bool open_menu) { setSelectedObject(object, open_menu); });
+            if(ImGui::Button("Create new Sphere")) createSphere();
+            ImGui::SameLine();
+            if(ImGui::Button("Create new Mesh")) createMesh();
+
+            ImGui::Separator();
+
+            drawListing(
+                "object",
+                scene.getObjects(),
+                selected_object,
+                [this](const Hittable* object, bool open_menu) { setSelectedObject(object, open_menu); }
+            );
+
             ImGui::EndTabItem();
         }
-        if(ImGui::BeginTabItem("Materials")) {
-            drawListing("material", scene.getMaterials(), selected_material,
-                [this](const Material* material, bool open_menu) { setSelectedMaterial(material, open_menu); });
+
+        if(ImGui::BeginTabItem("Material")) {
+            if(ImGui::Button("Create new Material")) createMaterial();
+
+            ImGui::Separator();
+
+            drawListing(
+                "material",
+                scene.getMaterials(),
+                selected_material,
+                [this](const Material* material, bool open_menu) { setSelectedMaterial(material, open_menu); }
+            );
             ImGui::EndTabItem();
         }
-        if(ImGui::BeginTabItem("Textures")) {
-            drawListing("texture", scene.getTextures(), selected_texture,
-                [this](const Texture* texture, bool open_menu) { setSelectedTexture(texture, open_menu); });
+
+        if(ImGui::BeginTabItem("Texture")) {
+            if(ImGui::Button("Create new ColorTexture")) createColorTexture();
+            ImGui::SameLine();
+            if(ImGui::Button("Create new ImageTexture")) createImageTexture();
+
+            ImGui::Separator();
+
+            drawListing(
+                "texture",
+                scene.getTextures(),
+                selected_texture,
+                [this](const Texture* texture, bool open_menu) { setSelectedTexture(texture, open_menu); }
+            );
+
             ImGui::EndTabItem();
         }
-        if(ImGui::BeginTabItem("Mediums")) {
-            drawListing("medium", scene.getMediums(), selected_medium,
-                [this](const Medium* medium, bool open_menu) { setSelectedMedium(medium, open_menu); });
+
+        if(ImGui::BeginTabItem("Medium")) {
+            if(ImGui::Button("Create new Homogeneous")) createMedium();
+
+            ImGui::Separator();
+
+            drawListing(
+                "medium",
+                scene.getMediums(),
+                selected_medium,
+                [this](const Medium* medium, bool open_menu) { setSelectedMedium(medium, open_menu); }
+            );
+
             ImGui::EndTabItem();
         }
         ImGui::EndTabBar();
@@ -544,9 +695,8 @@ void Gui::drawPropertiesWindow() {
     ImGui::Begin("Properties");
 
     auto tab_flags = [this](PropertiesTab tab) {
-        if(properties_tab_requested && requested_properties_tab == tab) {
+        if(properties_tab_requested && requested_properties_tab == tab)
             return ImGuiTabItemFlags_SetSelected;
-        }
         return ImGuiTabItemFlags_None;
     };
 
@@ -774,8 +924,8 @@ void Gui::drawObjectProperties(Hittable* object) {
         return;
     }
 
-    ImGui::Text("Name: %s", object->getName().c_str());
-    ImGui::Text("Type: %s", getTypeName(typeid(*object)).c_str());
+    ImGui::Text("Name");
+    drawRenameField(object);
 
     // NOTE:
     // after posting edits, the GUI still takes the stale value
@@ -842,8 +992,8 @@ void Gui::drawMaterialProperties(Material* material) {
         return;
     }
 
-    ImGui::Text("Name: %s", material->getName().c_str());
-    ImGui::Text("Type: %s", getTypeName(typeid(*material)).c_str());
+    ImGui::Text("Name");
+    drawRenameField(material);
 
     if(Metal* m = dynamic_cast<Metal*>(material)) {
         float roughness = m->getRoughness();
@@ -896,8 +1046,9 @@ void Gui::drawTextureProperties(Texture* texture) {
         return;
     }
 
-    ImGui::Text("Name: %s", texture->getName().c_str());
-    ImGui::Text("Type: %s", getTypeName(typeid(*texture)).c_str());
+    ImGui::Text("Name");
+    drawRenameField(texture);
+
     if(ColorTexture* ct = dynamic_cast<ColorTexture*>(texture)) {
         Color tc = ct->getColor();
         if(ImGui::ColorEdit3("Color", &tc[0])) {
@@ -905,7 +1056,20 @@ void Gui::drawTextureProperties(Texture* texture) {
                 ct->setColor(tc);
             });
         }
-    } else if(texture) {
+    } else if(ImageTexture* it = dynamic_cast<ImageTexture*>(texture)) {
+        ImGui::Text("Path: %s", it->getFilename().c_str());
+
+        const sf::Texture& preview = it->getSFTexture();
+        const sf::Vector2u image_size = preview.getSize();
+        const float panel_width = ImGui::GetContentRegionAvail().x;
+        if(image_size.x == 0 or image_size.y == 0 or panel_width <= 0.0f) {
+            ImGui::TextDisabled("Cannot display the image");
+        } else {
+            const float panel_height =
+                panel_width * static_cast<float>(image_size.y) / static_cast<float>(image_size.x);
+            ImGui::Image(preview, sf::Vector2f(panel_width, panel_height));
+        }
+    } else {
         ImGui::Text("not implemented");
     }
 }
@@ -916,8 +1080,8 @@ void Gui::drawMediumProperties(Medium* medium) {
         return;
     }
 
-    ImGui::Text("Name: %s", medium->getName().c_str());
-    ImGui::Text("Type: %s", getTypeName(typeid(*medium)).c_str());
+    ImGui::Text("Name");
+    drawRenameField(medium);
 
     float ior = medium->getIOR();
     if(ImGui::DragFloat("IOR", &ior, 0.01f, 0.01f, 10.0f)) {

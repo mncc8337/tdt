@@ -146,42 +146,46 @@ void Gui::drawListing(
         }
         ImGui::PopID();
     }
+}
 
-    if(selected_item) {
-        ImGui::Separator();
+template <typename ItemType>
+void Gui::drawRenameField(ItemType* selected_item) {
+    if(!selected_item)
+        return;
 
-        NamedElement* named = static_cast<NamedElement*>(selected_item);
-        static char item_name[128];
-        const std::string& current_name = named->getName();
-        std::snprintf(item_name, sizeof(item_name), "%s", current_name.c_str());
+    NamedElement* named = static_cast<NamedElement*>(selected_item);
+    static char item_name[128];
+    const std::string& current_name = named->getName();
+    std::snprintf(item_name, sizeof(item_name), "%s", current_name.c_str());
 
-        if(ImGui::InputText(
-            "##name",
-            item_name,
-            sizeof(item_name),
-            ImGuiInputTextFlags_EnterReturnsTrue
-        )) {
-            std::string new_name(item_name);
-            if(new_name != current_name) {
-                postNonResetAction([named, new_name]() {
-                    named->setName(new_name);
-                });
-            }
-        }
-        if(ImGui::IsItemDeactivatedAfterEdit()) {
-            std::string new_name(item_name);
-            if(new_name != current_name) {
-                postNonResetAction([named, new_name]() {
-                    named->setName(new_name);
-                });
-            }
-        }
-
-        if(ImGui::Button("Delete item")) {
-            postAction([this, selected_item]() {
-                remove_item(scene, selected_item);
-                resetSelection();
+    if(ImGui::InputText(
+        "##name",
+        item_name,
+        sizeof(item_name),
+        ImGuiInputTextFlags_EnterReturnsTrue
+    )) {
+        std::string new_name(item_name);
+        if(new_name != current_name) {
+            postNonResetAction([named, new_name]() {
+                named->setName(new_name);
             });
         }
+    }
+    if(ImGui::IsItemDeactivatedAfterEdit()) {
+        std::string new_name(item_name);
+        if(new_name != current_name) {
+            postNonResetAction([named, new_name]() {
+                named->setName(new_name);
+            });
+        }
+    }
+
+    ImGui::SameLine();
+
+    if(ImGui::Button("Delete item")) {
+        postAction([this, selected_item]() {
+            remove_item(scene, selected_item);
+            resetSelection();
+        });
     }
 }

@@ -87,6 +87,10 @@ private:
 
     bool reset_layout_requested = false;
 
+    // directory of the current scene JSON; used as the starting directory
+    // for every native file dialog
+    std::filesystem::path scene_directory;
+
     enum class PropertiesTab {
         Object,
         Material,
@@ -124,6 +128,14 @@ private:
     void saveSceneWithDialog();
     void loadSceneWithDialog();
 
+    // creators/loaders (queued via postAction)
+    void createSphere();
+    void createMesh();
+    void createMaterial();
+    void createColorTexture();
+    void createImageTexture();
+    void createMedium();
+
     void setSelectedObject(const Hittable* object, bool open_menu = true);
     void setSelectedMaterial(const Material* material, bool open_menu = true);
     void setSelectedTexture(const Texture* texture, bool open_menu = true);
@@ -143,6 +155,9 @@ private:
         ItemType* selected_item,
         Setter&& selectedItemSetter
     );
+
+    template <typename ItemType>
+    void drawRenameField(ItemType* selected_item);
 
     void drawObjectProperties(Hittable* object);
     void drawMaterialProperties(Material* material);

@@ -15,24 +15,24 @@
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
-#include <array>
-#include <bit>
-#include <cctype>
-#include <cstring>
+#include <cstdint>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <iterator>
 #include <optional>
-#include <random>
 #include <stdexcept>
+#include <string>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 
 namespace {
 
 using json = nlohmann::json;
+namespace fs = std::filesystem;
 
-constexpr std::uint32_t SCENE_FORMAT_VERSION = 1;
-constexpr char SCENE_MAGIC[4] = {'T', 'D', 'S', 'C'};
+constexpr std::uint32_t SCENE_FORMAT_VERSION = 2;
 
 json vecToJson(const Vec3& v) {
     return json::array({v.x, v.y, v.z});
@@ -43,6 +43,13 @@ Vec3 vecFromJson(const json& value) {
         value.at(0).get<float>(),
         value.at(1).get<float>(),
         value.at(2).get<float>()
+    );
+}
+
+Vec2 vec2FromJson(const json& value) {
+    return Vec2(
+        value.at(0).get<float>(),
+        value.at(1).get<float>()
     );
 }
 
@@ -78,125 +85,83 @@ const char* objectType(const Hittable* object) {
     return nullptr;
 }
 
-void appendU32(std::vector<std::uint8_t>& blob, std::uint32_t value) {
-    for(int i = 0; i < 4; i++)
-        blob.push_back(std::uint8_t(value >> (i * 8)));
-}
-
-std::uint32_t readU32(const std::vector<std::uint8_t>& blob, std::size_t offset) {
-    std::uint32_t value = 0;
-    for(int i = 0; i < 4; i++)
-        value |= std::uint32_t(blob[offset + i]) << (i * 8);
-    return value;
-}
-
-void appendFloat(std::vector<std::uint8_t>& blob, float value) {
-    appendU32(blob, std::bit_cast<std::uint32_t>(value));
-}
-
-float readFloat(const std::vector<std::uint8_t>& blob, std::size_t offset) {
-    return std::bit_cast<float>(readU32(blob, offset));
-}
-
-// read a file verbatim into the blob section and describe its location in json
-bool appendAsset(
-    std::vector<std::uint8_t>& blobs,
-    const std::filesystem::path& filename,
-    json& asset
-) {
-    std::ifstream file(filename, std::ios::binary);
-    if(!file.is_open()) {
-        std::cerr << "scene save: cannot open asset " << filename << '\n';
+bool sameContents(const fs::path& a, const fs::path& b) {
+    if(!fs::is_regular_file(a) or !fs::is_regular_file(b))
         return false;
-    }
-
-    const std::vector<std::uint8_t> bytes{
-        std::istreambuf_iterator<char>(file),
-        std::istreambuf_iterator<char>()
-    };
-
-    asset = {
-        {"offset", blobs.size()},
-        {"size", bytes.size()},
-        {"filename", filename.filename().string()}
-    };
-    blobs.insert(blobs.end(), bytes.begin(), bytes.end());
-    return true;
-}
-
-void removeTempAssets(const std::vector<std::filesystem::path>& assets) {
-    std::error_code ec;
-    for(const auto& path : assets)
-        std::filesystem::remove(path, ec);
-}
-
-// std-only cross-platform temp file naming
-std::filesystem::path makeTempPath(const std::string& extension) {
-    static std::mt19937_64 rng(std::random_device{}());
-    return std::filesystem::temp_directory_path() /
-        ("tdt_scene_" + std::to_string(rng()) + extension);
-}
-
-std::string imageExtension(const std::string& original) {
-    std::string ext = std::filesystem::path(original).extension().string();
-    std::transform(
-        ext.begin(), ext.end(), ext.begin(),
-        [](unsigned char c) { return char(std::tolower(c)); }
-    );
-    // sf::Image needs a known extension to pick a decoder
-    if(ext == ".png" or ext == ".jpg" or ext == ".jpeg" or ext == ".bmp" or
-       ext == ".tga" or ext == ".gif" or ext == ".psd" or ext == ".hdr" or
-       ext == ".pic" or ext == ".pnm" or ext == ".ppm" or ext == ".pgm")
-        return ext;
-    return ".png";
-}
-
-bool extractAsset(
-    const json& asset,
-    const std::vector<std::uint8_t>& blobs,
-    const std::string& extension,
-    std::filesystem::path& path,
-    std::vector<std::filesystem::path>& temp_assets
-) {
-    const std::size_t offset = asset.at("offset").get<std::size_t>();
-    const std::size_t size = asset.at("size").get<std::size_t>();
-    if(offset > blobs.size() or size > blobs.size() - offset)
+    if(fs::file_size(a) != fs::file_size(b))
         return false;
 
-    path = makeTempPath(extension);
-    temp_assets.push_back(path);
-    std::ofstream file(path, std::ios::binary);
-    file.write(
-        reinterpret_cast<const char*>(blobs.data() + offset),
-        static_cast<std::streamsize>(size)
+    std::ifstream fa(a, std::ios::binary);
+    std::ifstream fb(b, std::ios::binary);
+    return std::equal(
+        std::istreambuf_iterator<char>(fa),
+        std::istreambuf_iterator<char>(),
+        std::istreambuf_iterator<char>(fb)
     );
-    return bool(file);
 }
 
-std::vector<RawTriangle> readRawTriangles(
-    const json& asset,
-    const std::vector<std::uint8_t>& blobs
-) {
-    const std::size_t offset = asset.at("offset").get<std::size_t>();
-    const std::size_t size = asset.at("size").get<std::size_t>();
-    if(offset > blobs.size() or size > blobs.size() - offset or size % (15u * 4u) != 0)
-        throw std::runtime_error("scene load: malformed raw mesh blob");
+// copies referenced assets next to the scene JSON and returns the filename
+// that should be stored in the scene file. Repeated references to the same
+// source file share one copied asset.
+class AssetCopier {
+private:
+    fs::path dir;
+    std::unordered_map<std::string, std::string> by_source;
 
-    const std::size_t count = size / (15u * 4u);
-    std::vector<RawTriangle> tris;
-    tris.reserve(count);
+    std::string uniqueName(const std::string& name) const {
+        const fs::path p(name);
+        const std::string stem = p.stem().string();
+        const std::string ext = p.extension().string();
 
-    for(std::size_t i = 0; i < count; i++) {
-        const std::size_t base = offset + i * 15u * 4u;
-        Vec3 origin(readFloat(blobs, base), readFloat(blobs, base + 4), readFloat(blobs, base + 8));
-        Vec3 edge1(readFloat(blobs, base + 12), readFloat(blobs, base + 16), readFloat(blobs, base + 20));
-        Vec3 edge2(readFloat(blobs, base + 24), readFloat(blobs, base + 28), readFloat(blobs, base + 32));
-        Vec2 uv0(readFloat(blobs, base + 36), readFloat(blobs, base + 40));
-        Vec2 uv1(readFloat(blobs, base + 44), readFloat(blobs, base + 48));
-        Vec2 uv2(readFloat(blobs, base + 52), readFloat(blobs, base + 56));
-        tris.emplace_back(origin, origin + edge1, origin + edge2, uv0, uv1, uv2);
+        for(int i = 2;; i++) {
+            std::string candidate = stem + "_" + std::to_string(i) + ext;
+            if(!fs::exists(dir / candidate))
+                return candidate;
+        }
     }
-    return tris;
+
+public:
+    explicit AssetCopier(fs::path scene_dir): dir(std::move(scene_dir)) {}
+
+    std::string place(const fs::path& source) {
+        if(source.empty())
+            throw std::runtime_error("scene save: empty asset path");
+
+        const fs::path absolute = fs::absolute(source).lexically_normal();
+        const auto found = by_source.find(absolute.string());
+        if(found != by_source.end())
+            return found->second;
+
+        if(!fs::is_regular_file(absolute))
+            throw std::runtime_error("scene save: missing asset " + absolute.string());
+
+        std::string name = absolute.filename().string();
+        fs::path destination = dir / name;
+        if(fs::exists(destination) and !sameContents(destination, absolute))
+            name = uniqueName(name);
+
+        destination = dir / name;
+        if(!fs::exists(destination))
+            fs::copy_file(absolute, destination);
+
+        by_source.emplace(absolute.string(), name);
+        return name;
+    }
+};
+
+fs::path sceneDirectory(const fs::path& scene_path) {
+    const fs::path parent = scene_path.parent_path();
+    return parent.empty() ? fs::current_path() : parent;
+}
+
+fs::path resolveAsset(const fs::path& scene_dir, const std::string& name) {
+    if(name.empty())
+        throw std::runtime_error("scene load: empty asset path");
+
+    fs::path path(name);
+    if(path.is_absolute())
+        return path;
+    return (scene_dir / path).lexically_normal();
 }
 
 // elements created before the scene commit; ids let the next stages resolve
@@ -207,7 +172,6 @@ struct StagedScene {
     std::vector<std::unique_ptr<Material>> materials;
     std::vector<std::unique_ptr<Hittable>> objects;
     std::unordered_map<unsigned, NamedElement*> by_id;
-    std::vector<std::filesystem::path> temp_assets;
     Medium* global_medium = nullptr;
     unsigned next_id = 0;
 };
@@ -234,6 +198,15 @@ bool SceneLoader::save(
     const std::filesystem::path& path,
     const Camera* camera
 ) {
+    const fs::path scene_dir = sceneDirectory(path);
+    std::error_code dir_error;
+    fs::create_directories(scene_dir, dir_error);
+    if(dir_error) {
+        std::cerr << "scene save: cannot create " << scene_dir << ": "
+                  << dir_error.message() << '\n';
+        return false;
+    }
+
     json root;
     root["version"] = SCENE_FORMAT_VERSION;
     root["next_id"] = scene.next_id;
@@ -258,7 +231,7 @@ bool SceneLoader::save(
     root["materials"] = json::array();
     root["objects"] = json::array();
 
-    std::vector<std::uint8_t> blobs;
+    AssetCopier assets(scene_dir);
 
     // write in dependency order so the json tree can be replayed directly:
     // mediums -> textures -> materials -> objects
@@ -277,121 +250,80 @@ bool SceneLoader::save(
         root["mediums"].push_back(std::move(node));
     }
 
-    for(const auto& texture : scene.textures) {
-        json node = {
-            {"id", texture->getID()},
-            {"name", texture->getName()},
-            {"type", textureType(texture.get())}
-        };
-        if(const auto* color = dynamic_cast<const ColorTexture*>(texture.get())) {
-            node["color"] = vecToJson(color->getColor());
-        } else if(const auto* image = dynamic_cast<const ImageTexture*>(texture.get())) {
-            if(!appendAsset(blobs, image->getFilename(), node["asset"]))
-                return false;
-        } else {
-            std::cerr << "scene save: unsupported texture type\n";
-            return false;
-        }
-        root["textures"].push_back(std::move(node));
-    }
-
-    for(const auto& material : scene.materials) {
-        json node = {
-            {"id", material->getID()},
-            {"name", material->getName()},
-            {"type", materialType(material.get())},
-            {"texture", material->getTexture() ? json(material->getTexture()->getID()) : json(nullptr)},
-            {"medium", material->getMedium() ? json(material->getMedium()->getID()) : json(nullptr)}
-        };
-        if(const auto* metal = dynamic_cast<const Metal*>(material.get())) {
-            node["roughness"] = metal->getRoughness();
-        } else if(const auto* light = dynamic_cast<const Light*>(material.get())) {
-            node["emission_strength"] = light->getEmissionStrength();
-            node["color"] = vecToJson(light->getColor());
-        }
-        root["materials"].push_back(std::move(node));
-    }
-
-    for(const auto& object : scene.objects) {
-        json transform = {
-            {"translation", vecToJson(object->getTransform().getTranslation())},
-            {"rotation", vecToJson(object->getTransform().getRotation())},
-            {"scale", vecToJson(object->getTransform().getSize())}
-        };
-        json node = {
-            {"id", object->getID()},
-            {"name", object->getName()},
-            {"type", objectType(object.get())},
-            {"material", object->getMaterial() ? json(object->getMaterial()->getID()) : json(nullptr)},
-            {"transform", std::move(transform)}
-        };
-
-        if(dynamic_cast<const Sphere*>(object.get())) {
-            node["geometry"] = {{"kind", "sphere"}};
-        } else if(const auto* mesh = dynamic_cast<const Mesh*>(object.get())) {
-            if(!mesh->getFilename().empty()) {
-                json asset;
-                if(!appendAsset(blobs, mesh->getFilename(), asset))
-                    return false;
-                node["geometry"] = {{"kind", "obj"}, {"asset", std::move(asset)}};
+    try {
+        for(const auto& texture : scene.textures) {
+            json node = {
+                {"id", texture->getID()},
+                {"name", texture->getName()},
+                {"type", textureType(texture.get())}
+            };
+            if(const auto* color = dynamic_cast<const ColorTexture*>(texture.get())) {
+                node["color"] = vecToJson(color->getColor());
+            } else if(const auto* image = dynamic_cast<const ImageTexture*>(texture.get())) {
+                node["path"] = assets.place(image->getFilename());
             } else {
-                // meshes built from raw triangles have no source file; store
-                // their geometry as a binary triangle blob too
-                const auto& tris = mesh->getTriangles();
-                const std::size_t offset = blobs.size();
-                for(const auto& tri : tris) {
-                    appendFloat(blobs, tri.origin.x);
-                    appendFloat(blobs, tri.origin.y);
-                    appendFloat(blobs, tri.origin.z);
-                    appendFloat(blobs, tri.edge1.x);
-                    appendFloat(blobs, tri.edge1.y);
-                    appendFloat(blobs, tri.edge1.z);
-                    appendFloat(blobs, tri.edge2.x);
-                    appendFloat(blobs, tri.edge2.y);
-                    appendFloat(blobs, tri.edge2.z);
-                    appendFloat(blobs, tri.uv0.x);
-                    appendFloat(blobs, tri.uv0.y);
-                    appendFloat(blobs, tri.uv1.x);
-                    appendFloat(blobs, tri.uv1.y);
-                    appendFloat(blobs, tri.uv2.x);
-                    appendFloat(blobs, tri.uv2.y);
-                }
-                node["geometry"] = {
-                    {"kind", "raw"},
-                    {"count", tris.size()},
-                    {"asset", {{"offset", offset}, {"size", blobs.size() - offset}}}
-                };
+                std::cerr << "scene save: unsupported texture type\n";
+                return false;
             }
-        } else {
-            std::cerr << "scene save: unsupported object type\n";
-            return false;
+            root["textures"].push_back(std::move(node));
         }
-        root["objects"].push_back(std::move(node));
+
+        for(const auto& material : scene.materials) {
+            json node = {
+                {"id", material->getID()},
+                {"name", material->getName()},
+                {"type", materialType(material.get())},
+                {"texture", material->getTexture() ? json(material->getTexture()->getID()) : json(nullptr)},
+                {"medium", material->getMedium() ? json(material->getMedium()->getID()) : json(nullptr)}
+            };
+            if(const auto* metal = dynamic_cast<const Metal*>(material.get())) {
+                node["roughness"] = metal->getRoughness();
+            } else if(const auto* light = dynamic_cast<const Light*>(material.get())) {
+                node["emission_strength"] = light->getEmissionStrength();
+                node["color"] = vecToJson(light->getColor());
+            }
+            root["materials"].push_back(std::move(node));
+        }
+
+        for(const auto& object : scene.objects) {
+            json transform = {
+                {"translation", vecToJson(object->getTransform().getTranslation())},
+                {"rotation", vecToJson(object->getTransform().getRotation())},
+                {"scale", vecToJson(object->getTransform().getSize())}
+            };
+            json node = {
+                {"id", object->getID()},
+                {"name", object->getName()},
+                {"type", objectType(object.get())},
+                {"material", object->getMaterial() ? json(object->getMaterial()->getID()) : json(nullptr)},
+                {"transform", std::move(transform)}
+            };
+
+            if(dynamic_cast<const Sphere*>(object.get())) {
+                node["geometry"] = {{"path", "none"}};
+            } else if(const auto* mesh = dynamic_cast<const Mesh*>(object.get())) {
+                if(mesh->getFilename().empty()) {
+                    std::cerr << "scene save: mesh object has no path\n";
+                    return false;
+                }
+                node["geometry"] = {{"path", assets.place(mesh->getFilename())}};
+            } else {
+                std::cerr << "scene save: unsupported object type\n";
+                return false;
+            }
+            root["objects"].push_back(std::move(node));
+        }
+    } catch(const std::exception& error) {
+        std::cerr << "scene save: " << error.what() << '\n';
+        return false;
     }
 
-    const std::string header = root.dump(2);
-
-    std::ofstream file(path, std::ios::binary);
+    std::ofstream file(path);
     if(!file.is_open()) {
         std::cerr << "scene save: cannot open " << path << '\n';
         return false;
     }
-
-    file.write(SCENE_MAGIC, sizeof(SCENE_MAGIC));
-    const std::uint32_t header_size = static_cast<std::uint32_t>(header.size());
-
-    std::array<std::uint8_t, 4> size_bytes{};
-    for(int i = 0; i < 4; i++)
-        size_bytes[i] = std::uint8_t(header_size >> (i * 8));
-    file.write(reinterpret_cast<const char*>(size_bytes.data()), size_bytes.size());
-    file.write(header.data(), static_cast<std::streamsize>(header.size()));
-    if(!blobs.empty()) {
-        file.write(
-            reinterpret_cast<const char*>(blobs.data()),
-            static_cast<std::streamsize>(blobs.size())
-        );
-    }
-
+    file << root.dump(2) << '\n';
     if(!file) {
         std::cerr << "scene save: failed writing " << path << '\n';
         return false;
@@ -400,44 +332,24 @@ bool SceneLoader::save(
 }
 
 bool SceneLoader::load(Scene& scene, const std::filesystem::path& path, Camera* camera) {
-    std::ifstream file(path, std::ios::binary);
+    std::ifstream file(path);
     if(!file.is_open()) {
         std::cerr << "scene load: cannot open " << path << '\n';
         return false;
     }
 
-    char magic[4];
-    file.read(magic, sizeof(magic));
-    if(!file or std::memcmp(magic, SCENE_MAGIC, sizeof(magic)) != 0) {
-        std::cerr << "scene load: not a tdt scene file\n";
+    json root;
+    try {
+        file >> root;
+    } catch(const std::exception& error) {
+        std::cerr << "scene load: invalid scene json: " << error.what() << '\n';
         return false;
     }
 
-    std::array<std::uint8_t, 4> size_bytes{};
-    file.read(reinterpret_cast<char*>(size_bytes.data()), size_bytes.size());
-    if(!file) {
-        std::cerr << "scene load: truncated header\n";
-        return false;
-    }
-    std::uint32_t header_size = 0;
-    for(int i = 0; i < 4; i++)
-        header_size |= std::uint32_t(size_bytes[i]) << (i * 8);
-
-    std::string header(header_size, '\0');
-    file.read(header.data(), static_cast<std::streamsize>(header_size));
-    if(!file) {
-        std::cerr << "scene load: truncated json header\n";
-        return false;
-    }
-    const std::vector<std::uint8_t> blobs{
-        std::istreambuf_iterator<char>(file),
-        std::istreambuf_iterator<char>()
-    };
-
+    const fs::path scene_dir = sceneDirectory(path);
     StagedScene staged;
 
     try {
-        const json root = json::parse(header);
         if(root.at("version").get<std::uint32_t>() != SCENE_FORMAT_VERSION)
             throw std::runtime_error("scene load: unsupported version");
 
@@ -480,12 +392,13 @@ bool SceneLoader::load(Scene& scene, const std::filesystem::path& path, Camera* 
                     node.contains("color") ? vecFromJson(node.at("color")) : Color(1.0f)
                 );
             } else if(type == "ImageTexture") {
-                const auto& asset = node.at("asset");
-                const std::string filename = asset.value("filename", std::string());
-                std::filesystem::path temp_path;
-                if(!extractAsset(asset, blobs, imageExtension(filename), temp_path, staged.temp_assets))
-                    throw std::runtime_error("scene load: broken image asset");
-                texture = std::make_unique<ImageTexture>(id, name, temp_path);
+                const fs::path image_path = resolveAsset(
+                    scene_dir,
+                    node.at("path").get<std::string>()
+                );
+                if(!fs::is_regular_file(image_path))
+                    throw std::runtime_error("scene load: missing image " + image_path.string());
+                texture = std::make_unique<ImageTexture>(id, name, image_path);
             } else {
                 throw std::runtime_error("scene load: unknown texture type");
             }
@@ -544,24 +457,13 @@ bool SceneLoader::load(Scene& scene, const std::filesystem::path& path, Camera* 
                 object = std::make_unique<Sphere>(id, name, material);
             } else if(type == "Mesh") {
                 const auto& geometry = node.at("geometry");
-                const std::string kind = geometry.at("kind").get<std::string>();
-                if(kind == "obj") {
-                    const auto& asset = geometry.at("asset");
-                    const std::string filename = asset.value("filename", std::string());
-                    std::string ext = std::filesystem::path(filename).extension().string();
-                    if(ext.empty()) ext = ".obj";
-                    std::filesystem::path temp_path;
-                    if(!extractAsset(asset, blobs, ext, temp_path, staged.temp_assets))
-                        throw std::runtime_error("scene load: broken mesh asset");
-                    object = std::make_unique<Mesh>(id, name, material, temp_path.string());
-                } else if(kind == "raw") {
-                    object = std::make_unique<Mesh>(
-                        id, name, material,
-                        readRawTriangles(geometry.at("asset"), blobs)
-                    );
-                } else {
-                    throw std::runtime_error("scene load: unknown mesh geometry kind");
-                }
+                const fs::path mesh_path = resolveAsset(
+                    scene_dir,
+                    geometry.at("path").get<std::string>()
+                );
+                if(!fs::is_regular_file(mesh_path))
+                    throw std::runtime_error("scene load: missing mesh " + mesh_path.string());
+                object = std::make_unique<Mesh>(id, name, material, mesh_path.string());
             } else {
                 throw std::runtime_error("scene load: unknown object type");
             }
@@ -610,7 +512,6 @@ bool SceneLoader::load(Scene& scene, const std::filesystem::path& path, Camera* 
         }
     } catch(const std::exception& error) {
         std::cerr << "scene load: " << error.what() << '\n';
-        removeTempAssets(staged.temp_assets);
         return false;
     }
 
@@ -620,7 +521,6 @@ bool SceneLoader::load(Scene& scene, const std::filesystem::path& path, Camera* 
     scene.materials = std::move(staged.materials);
     scene.textures = std::move(staged.textures);
     scene.mediums = std::move(staged.mediums);
-    scene.temp_assets = std::move(staged.temp_assets);
     scene.next_id = staged.next_id;
     scene.global_medium = staged.global_medium;
 

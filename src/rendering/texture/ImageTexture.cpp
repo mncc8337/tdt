@@ -12,6 +12,14 @@ const std::filesystem::path& ImageTexture::getFilename() const {
     return filename;
 }
 
+const sf::Texture& ImageTexture::getSFTexture() const {
+    const sf::Vector2u size = image.getSize();
+    if(preview_texture.getSize() != size and size.x > 0 and size.y > 0) {
+        (void)preview_texture.loadFromImage(image);
+    }
+    return preview_texture;
+}
+
 Color ImageTexture::get(const HitInfo& rec) const {
     const sf::Vector2u size = image.getSize();
     const Vec2& uv = rec.tri_uv.x >= 0 && rec.tri_uv.y >= 0 ? rec.tri_uv : rec.hittable->getUV(rec);
