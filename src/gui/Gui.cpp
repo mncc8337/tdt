@@ -31,10 +31,15 @@ std::filesystem::path sceneFileDirectory(const std::filesystem::path& scene_file
     return std::filesystem::absolute(scene_file).parent_path();
 }
 
-const nfdnchar_t* dialogDefaultPath(const std::filesystem::path& directory) {
+// NFD::UniquePath/nfdfilteritem_t use the UTF-8 API (nfdchar_t), which is
+// char on every platform. nfdnchar_t is wchar_t on Windows, so passing it to
+// the UTF-8 dialog overloads breaks MSVC builds.
+std::string dialogDefaultPath(const std::filesystem::path& directory) {
     if(directory.empty())
-        return nullptr;
-    return directory.c_str();
+        return {};
+
+    const std::u8string utf8 = directory.u8string();
+    return std::string(reinterpret_cast<const char*>(utf8.data()), utf8.size());
 }
 } // namespace
 
@@ -163,9 +168,9 @@ void Gui::saveWithDialog() {
     NFD::Guard nfdGuard;
     NFD::UniquePath outPath;
     nfdfilteritem_t filterItem[] = {{"Image", "png,jpg,bmp,tga"}};
-    const nfdnchar_t* default_path = dialogDefaultPath(scene_directory);
+    const std::string default_path = dialogDefaultPath(scene_directory);
 
-    nfdresult_t result = NFD::SaveDialog(outPath, filterItem, 1, default_path);
+    nfdresult_t result = NFD::SaveDialog(outPath, filterItem, 1, default_path.empty() ? nullptr : default_path.c_str());
     if(result == NFD_OKAY) {
         save(outPath.get());
     } else if(result == NFD_CANCEL) {
@@ -179,9 +184,9 @@ void Gui::saveSceneWithDialog() {
     NFD::Guard nfdGuard;
     NFD::UniquePath outPath;
     nfdfilteritem_t filterItem[] = {{"Scene", "json"}};
-    const nfdnchar_t* default_path = dialogDefaultPath(scene_directory);
+    const std::string default_path = dialogDefaultPath(scene_directory);
 
-    nfdresult_t result = NFD::SaveDialog(outPath, filterItem, 1, default_path);
+    nfdresult_t result = NFD::SaveDialog(outPath, filterItem, 1, default_path.empty() ? nullptr : default_path.c_str());
     if(result == NFD_OKAY) {
         std::filesystem::path path = outPath.get();
         if(path.extension().empty())
@@ -201,9 +206,9 @@ void Gui::loadSceneWithDialog() {
     NFD::Guard nfdGuard;
     NFD::UniquePath inPath;
     nfdfilteritem_t filterItem[] = {{"Scene", "json"}};
-    const nfdnchar_t* default_path = dialogDefaultPath(scene_directory);
+    const std::string default_path = dialogDefaultPath(scene_directory);
 
-    nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path);
+    nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path.empty() ? nullptr : default_path.c_str());
     if(result == NFD_OKAY) {
         // queued like other scene edits: applyPendingActions holds the mutex,
         // so the old scene is deallocated only after the current pass ends.
@@ -238,9 +243,9 @@ void Gui::createMesh() {
     NFD::Guard nfdGuard;
     NFD::UniquePath inPath;
     nfdfilteritem_t filterItem[] = {{"OBJ mesh", "obj"}};
-    const nfdnchar_t* default_path = dialogDefaultPath(scene_directory);
+    const std::string default_path = dialogDefaultPath(scene_directory);
 
-    nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path);
+    nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path.empty() ? nullptr : default_path.c_str());
     if(result == NFD_OKAY) {
         std::filesystem::path p(inPath.get());
         postAction([this, p]() {
@@ -282,9 +287,9 @@ void Gui::createImageTexture() {
     NFD::Guard nfdGuard;
     NFD::UniquePath inPath;
     nfdfilteritem_t filterItem[] = {{"Image", "png,jpg,jpeg,bmp,tga"}};
-    const nfdnchar_t* default_path = dialogDefaultPath(scene_directory);
+    const std::string default_path = dialogDefaultPath(scene_directory);
 
-    nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path);
+    nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path.empty() ? nullptr : default_path.c_str());
     if(result == NFD_OKAY) {
         std::filesystem::path p(inPath.get());
         postAction([this, p]() {
