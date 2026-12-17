@@ -34,24 +34,19 @@ jobs:
     - name: Build
       run: cmake --build build --config Release
 
-    - name: Rename Binary
-      run: |
-        if [ -f "build/bin/tdt" ]; then
-          mv build/bin/tdt build/bin/tdt-${{ matrix.platform.name }}-${{ matrix.config.name }}
-        fi
-        if [ -f "build/bin/Release/tdt.exe" ]; then
-          mv build/bin/Release/tdt.exe build/bin/Release/tdt-${{ matrix.platform.name }}-${{ matrix.config.name }}.exe
-        fi
-
     - name: Prepare Artifact
       run: |
         mkdir -p dist
-        if [ -f "build/bin/tdt" ]; then
-          mv build/bin/tdt dist/tdt-${{ matrix.platform.name }}-${{ matrix.config.name }}
-        fi
 
-        if [ -f "build/bin/Release/tdt.exe" ]; then
-          mv build/bin/Release/tdt.exe dist/tdt-${{ matrix.platform.name }}-${{ matrix.config.name }}.exe
+        if [ -f "build/bin/tdt" ]; then
+          cp build/bin/tdt dist/tdt-${{ matrix.platform.name }}-${{ matrix.config.name }}
+        elif [ -f "build/bin/Release/tdt.exe" ]; then
+          cp build/bin/Release/tdt.exe dist/tdt-${{ matrix.platform.name }}-${{ matrix.config.name }}.exe
+        else
+          echo "ERROR: Binary not found!"
+          echo "Searching build directory..."
+          find build -type f
+          exit 1
         fi
 
         cp -a assets/. dist/
