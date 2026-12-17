@@ -1,0 +1,594 @@
+{
+  "camera": {
+    "aperture": 0.019999999552965164,
+    "direction": [
+      0.0,
+      -0.2516338527202606,
+      -0.9678224921226501
+    ],
+    "focal_length": 1.4299999475479126,
+    "position": [
+      0.0,
+      1.5,
+      2.5
+    ]
+  },
+  "global_medium": 2,
+  "materials": [
+    {
+      "id": 14,
+      "medium": null,
+      "name": "floor mat",
+      "texture": 3,
+      "type": "Matte"
+    },
+    {
+      "id": 15,
+      "medium": null,
+      "name": "wall mat",
+      "texture": 4,
+      "type": "Matte"
+    },
+    {
+      "id": 16,
+      "medium": null,
+      "name": "bunny mat",
+      "texture": 8,
+      "type": "Matte"
+    },
+    {
+      "id": 17,
+      "medium": null,
+      "name": "earth mat",
+      "texture": 11,
+      "type": "Matte"
+    },
+    {
+      "id": 18,
+      "medium": null,
+      "name": "dice mat",
+      "texture": 13,
+      "type": "Matte"
+    },
+    {
+      "id": 19,
+      "medium": null,
+      "name": "gold metal",
+      "roughness": 0.11999999731779099,
+      "texture": 6,
+      "type": "Metal"
+    },
+    {
+      "id": 20,
+      "medium": null,
+      "name": "copper metal",
+      "roughness": 0.3499999940395355,
+      "texture": 7,
+      "type": "Metal"
+    },
+    {
+      "id": 21,
+      "medium": 0,
+      "name": "glass mat",
+      "texture": 9,
+      "type": "Dielectric"
+    },
+    {
+      "id": 22,
+      "medium": 1,
+      "name": "smoke mat",
+      "texture": 10,
+      "type": "FineParticle"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 12.0,
+      "id": 23,
+      "medium": null,
+      "name": "area light",
+      "texture": 5,
+      "type": "Light"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 5.0,
+      "id": 24,
+      "medium": null,
+      "name": "sun",
+      "texture": 12,
+      "type": "Light"
+    }
+  ],
+  "mediums": [
+    {
+      "density": 1.0,
+      "id": 0,
+      "ior": 1.5,
+      "name": "clear glass",
+      "sigma_a": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sigma_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "type": "Homogeneous"
+    },
+    {
+      "density": 0.800000011920929,
+      "id": 1,
+      "ior": 1.0,
+      "name": "smoke",
+      "sigma_a": [
+        0.019999999552965164,
+        0.019999999552965164,
+        0.019999999552965164
+      ],
+      "sigma_s": [
+        0.029999999329447746,
+        0.029999999329447746,
+        0.029999999329447746
+      ],
+      "type": "Homogeneous"
+    },
+    {
+      "id": 2,
+      "ior": 1.0,
+      "name": "vacuum",
+      "type": "Medium"
+    }
+  ],
+  "next_id": 38,
+  "objects": [
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 25,
+      "material": 14,
+      "name": "floor",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          5.0,
+          1.0,
+          5.0
+        ],
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "stanford-bunny.obj"
+      },
+      "id": 30,
+      "material": 16,
+      "name": "bunny",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.3499999940395355,
+          0.0
+        ],
+        "scale": [
+          0.11999999731779099,
+          0.11999999731779099,
+          0.11999999731779099
+        ],
+        "translation": [
+          0.0,
+          -0.029999999329447746,
+          -0.8999999761581421
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "teapot.obj"
+      },
+      "id": 31,
+      "material": 19,
+      "name": "teapot",
+      "transform": {
+        "rotation": [
+          0.0,
+          -0.4000000059604645,
+          0.0
+        ],
+        "scale": [
+          0.12999999523162842,
+          0.12999999523162842,
+          0.12999999523162842
+        ],
+        "translation": [
+          0.7300000190734863,
+          0.0,
+          -0.05000000074505806
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 26,
+      "material": 15,
+      "name": "back wall",
+      "transform": {
+        "rotation": [
+          1.5707963705062866,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          2.5,
+          1.0,
+          2.5
+        ],
+        "translation": [
+          0.0,
+          1.600000023841858,
+          -1.75
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 27,
+      "material": 15,
+      "name": "left wall",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          -1.5707963705062866
+        ],
+        "scale": [
+          2.5,
+          1.0,
+          2.5
+        ],
+        "translation": [
+          -2.200000047683716,
+          1.0,
+          0.5
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "none"
+      },
+      "id": 37,
+      "material": 24,
+      "name": "sun",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.25999999046325684,
+          0.25999999046325684,
+          0.25999999046325684
+        ],
+        "translation": [
+          -1.149999976158142,
+          1.5499999523162842,
+          -0.8999999761581421
+        ]
+      },
+      "type": "Sphere"
+    },
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 28,
+      "material": 15,
+      "name": "right wall",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          1.5707963705062866
+        ],
+        "scale": [
+          2.5,
+          1.0,
+          2.5
+        ],
+        "translation": [
+          2.200000047683716,
+          1.0,
+          0.5
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "dodecahedron.obj"
+      },
+      "id": 32,
+      "material": 20,
+      "name": "dodecahedron",
+      "transform": {
+        "rotation": [
+          0.20000000298023224,
+          0.4000000059604645,
+          0.0
+        ],
+        "scale": [
+          0.1599999964237213,
+          0.1599999964237213,
+          0.1599999964237213
+        ],
+        "translation": [
+          0.7300000190734863,
+          0.20999999344348907,
+          0.75
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "cube-uv.obj"
+      },
+      "id": 33,
+      "material": 18,
+      "name": "dice cube",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.5,
+          0.0
+        ],
+        "scale": [
+          0.2199999988079071,
+          0.2199999988079071,
+          0.2199999988079071
+        ],
+        "translation": [
+          0.10000000149011612,
+          0.2199999988079071,
+          0.75
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "cube.obj"
+      },
+      "id": 34,
+      "material": 22,
+      "name": "smoke box",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.3499999940395355,
+          0.0
+        ],
+        "scale": [
+          0.2800000011920929,
+          0.41999998688697815,
+          0.2800000011920929
+        ],
+        "translation": [
+          1.1200000047683716,
+          0.38999998569488525,
+          -0.7799999713897705
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "none"
+      },
+      "id": 35,
+      "material": 21,
+      "name": "glass sphere",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.3400000035762787,
+          0.3400000035762787,
+          0.3400000035762787
+        ],
+        "translation": [
+          -0.7200000286102295,
+          0.3400000035762787,
+          -0.05000000074505806
+        ]
+      },
+      "type": "Sphere"
+    },
+    {
+      "geometry": {
+        "path": "none"
+      },
+      "id": 36,
+      "material": 17,
+      "name": "earth",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.11999999731779099,
+          0.11999999731779099,
+          0.11999999731779099
+        ],
+        "translation": [
+          -0.6200000047683716,
+          1.059999942779541,
+          0.699999988079071
+        ]
+      },
+      "type": "Sphere"
+    },
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 29,
+      "material": 23,
+      "name": "area light",
+      "transform": {
+        "rotation": [
+          3.1415927410125732,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.4000000059604645,
+          1.0,
+          0.4000000059604645
+        ],
+        "translation": [
+          0.0,
+          2.299999952316284,
+          -0.20000000298023224
+        ]
+      },
+      "type": "Mesh"
+    }
+  ],
+  "textures": [
+    {
+      "color": [
+        0.550000011920929,
+        0.5299999713897705,
+        0.49000000953674316
+      ],
+      "id": 3,
+      "name": "floor tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        0.10000000149011612,
+        0.11999999731779099,
+        0.1599999964237213
+      ],
+      "id": 4,
+      "name": "wall tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "id": 5,
+      "name": "white tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        0.949999988079071,
+        0.7300000190734863,
+        0.30000001192092896
+      ],
+      "id": 6,
+      "name": "gold tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        0.8500000238418579,
+        0.4000000059604645,
+        0.2199999988079071
+      ],
+      "id": 7,
+      "name": "copper tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        0.8199999928474426,
+        0.800000011920929,
+        0.7400000095367432
+      ],
+      "id": 8,
+      "name": "bunny tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "id": 9,
+      "name": "glass tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "id": 10,
+      "name": "smoke tex",
+      "type": "ColorTexture"
+    },
+    {
+      "id": 11,
+      "name": "earth tex",
+      "type": "ImageTexture",
+      "path": "earth.jpg"
+    },
+    {
+      "id": 12,
+      "name": "sun tex",
+      "type": "ImageTexture",
+      "path": "sun.jpg"
+    },
+    {
+      "id": 13,
+      "name": "dice tex",
+      "type": "ImageTexture",
+      "path": "dice.png"
+    }
+  ],
+  "version": 2
+}

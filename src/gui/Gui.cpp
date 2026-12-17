@@ -58,9 +58,8 @@ sf::VideoMode Gui::initialWindowSize() {
     });
 }
 
-Gui::Gui(Camera& camera, Scene& scene, unsigned width, unsigned height):
-    camera(camera),
-    scene(scene),
+Gui::Gui(unsigned width, unsigned height):
+    camera(Camera(1.0f, Vec3(0.0f), Vec3(0.0f, 0.0f, -1.0f))),
     tracer(width, height),
     window(initialWindowSize(), "tdt"),
     texture(sf::Vector2u(width, height)),
@@ -74,6 +73,13 @@ Gui::Gui(Camera& camera, Scene& scene, unsigned width, unsigned height):
     ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
     window.setFramerateLimit(60);
+
+    // add placeholder assets
+    scene.addMedium<Medium>("vacuum");
+    scene.addMaterial<Matte>(
+        "white matte",
+        &scene.addTexture<ColorTexture>("white", Vec3(1.0f))
+    );
 }
 
 Gui::~Gui() {
@@ -227,14 +233,39 @@ void Gui::loadSceneWithDialog() {
     }
 }
 
+const Texture* Gui::getFirstTexture() {
+    const Texture* tex;
+
+    if(scene.getTextures().empty()) {
+        tex = &scene.addTexture<ColorTexture>("white", Vec3(1.0f));
+    } else {
+        tex = scene.getTextures().front().get();
+    }
+    return tex;
+}
+
+const Material* Gui::getFirstMaterial() {
+    const Material* mat;
+
+    if(scene.getMaterials().empty()) {
+        mat = &scene.addMaterial<Matte>("matte", getFirstTexture());
+    } else {
+        mat = scene.getMaterials().front().get();
+    }
+    return mat;
+}
+
 void Gui::createSphere() {
     postAction([this]() {
-        const Hittable& sphereRef = scene.addObject<Sphere>("Sphere", nullptr);
+        // should always success since there is a fall back material created by the gui
+        const Hittable& sphereRef = scene.addObject<Sphere>("Sphere", getFirstMaterial());
         Hittable* sphere = const_cast<Hittable*>(&sphereRef);
         // place at origin
         Transform t = sphere->getTransform();
         t.move(Vec3(0, 0, 0));
         scene.set_transform(sphere, t);
+        // set_transform already called scene.buildBVH()
+        // so we dont need to call it again
         setSelectedObject(sphere);
     });
 }
@@ -250,7 +281,12 @@ void Gui::createMesh() {
         std::filesystem::path p(inPath.get());
         postAction([this, p]() {
             try {
-                const Hittable& meshRef = scene.addObject<Mesh>(p.stem().string(), nullptr, p.string());
+                const Hittable& meshRef = scene.addObject<Mesh>(
+                    p.stem().string(),
+                    getFirstMaterial(),
+                    p.string()
+                );
+                scene.buildBVH();
                 setSelectedObject(&meshRef);
             } catch (const std::exception& e) {
                 printf("Failed to load mesh: %s\n", e.what());
@@ -264,14 +300,8 @@ void Gui::createMesh() {
 }
 
 void Gui::createMaterial() {
-    // Create a default Matte material with an available/created texture if possible.
     postAction([this]() {
-        // ensure at least one texture exists
-        if(scene.getTextures().empty())
-            scene.addTexture<ColorTexture>("Default color", Color(1.0f));
-
-        const Texture* tex = scene.getTextures().front().get();
-        Material& m = scene.addMaterial<Matte>("Matte", const_cast<Texture*>(tex));
+        Material& m = scene.addMaterial<Matte>("Matte", getFirstTexture());
         setSelectedMaterial(&m);
     });
 }
@@ -307,7 +337,7 @@ void Gui::createImageTexture() {
     }
 }
 
-void Gui::createMedium() {
+void Gui::createHomogeneous() {
     postAction([this]() {
         Medium& m = scene.addMedium<Homogeneous>("Medium", 1.0f, Color(0.0f), Color(0.0f), 1.0f);
         setSelectedMedium(&m);
@@ -661,7 +691,7 @@ void Gui::drawListingWindow() {
         }
 
         if(ImGui::BeginTabItem("Medium")) {
-            if(ImGui::Button("Create new Homogeneous")) createMedium();
+            if(ImGui::Button("Create new Homogeneous")) createHomogeneous();
 
             ImGui::Separator();
 
@@ -988,7 +1018,7 @@ void Gui::drawMaterialProperties(Material* material) {
         float roughness = m->getRoughness();
         if(ImGui::DragFloat("Roughness", &roughness, 0.01f, 0.0f, 1.0f)) {
             postAction([m, roughness]() {
-                m->getRoughness() = roughness;
+                m->setRoughness(roughness);
             });
         }
     } else if(Dielectric* d = dynamic_cast<Dielectric*>(material)) {

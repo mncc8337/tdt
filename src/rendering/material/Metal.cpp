@@ -2,7 +2,7 @@
 #include "misc/floatcmp.h"
 #include "misc/RNG.h"
 
-Metal::Metal(unsigned id, const std::string name, Texture* texture, float roughness):
+Metal::Metal(unsigned id, const std::string name, const Texture* texture, float roughness):
     Material(id, name, texture, nullptr),
     roughness(roughness) {}
 
@@ -33,10 +33,10 @@ Color Metal::emitted(const HitInfo& rec) const {
     return Color(0, 0, 0);
 }
 
-float& Metal::getRoughness() {
+const float& Metal::getRoughness() const {
     return roughness;
 }
 
-const float& Metal::getRoughness() const {
-    return roughness;
+void Metal::setRoughness(float r) {
+    roughness = r;
 }

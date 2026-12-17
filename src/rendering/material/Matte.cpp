@@ -3,7 +3,7 @@
 #include "misc/RNG.h"
 #include <numbers>
 
-Matte::Matte(unsigned id, const std::string name, Texture* texture):
+Matte::Matte(unsigned id, const std::string name, const Texture* texture):
     Material(id, name, texture, nullptr) {}
 
 ScatterResult Matte::scatter(

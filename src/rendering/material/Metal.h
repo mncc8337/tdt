@@ -7,10 +7,10 @@ private:
     float roughness;
 
 public:
-    Metal(unsigned id, const std::string name, Texture* texture, float roughness);
+    Metal(unsigned id, const std::string name, const Texture* texture, float roughness);
 
-    float& getRoughness();
     const float& getRoughness() const;
+    void setRoughness(float r);
 
     ScatterResult scatter(
         Ray& ray,

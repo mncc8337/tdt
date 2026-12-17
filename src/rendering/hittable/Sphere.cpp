@@ -5,7 +5,8 @@
 #include <algorithm>
 #include <numbers>
 
-Sphere::Sphere(unsigned id, const std::string name, Material* material): Hittable(id, name, material) {
+Sphere::Sphere(unsigned id, const std::string name, const Material* material):
+    Hittable(id, name, material) {
     refreshAABB();
 }
 

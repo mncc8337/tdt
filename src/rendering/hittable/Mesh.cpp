@@ -4,14 +4,14 @@
 #include "misc/meshloader.h"
 #include "misc/RNG.h"
 
-Mesh::Mesh(unsigned id, const std::string name, Material* material, const std::vector<RawTriangle>& src_tris):
+Mesh::Mesh(unsigned id, const std::string name, const Material* material, const std::vector<RawTriangle>& src_tris):
     Hittable(id, name, material), tris(src_tris) {
     if(tris.empty()) return;
     refreshAABB();
     bvh_root = std::make_unique<BVHNode>(tris, 0, tris.size());
 }
 
-Mesh::Mesh(unsigned id, const std::string name, Material* material, std::string filename):
+Mesh::Mesh(unsigned id, const std::string name, const Material* material, std::string filename):
     Hittable(id, name, material), filename(filename) {
     loadMeshFrom(filename, tris);
     if(tris.empty()) return;

@@ -1,15 +1,10 @@
 #include "NamedElement.h"
-#include <print>
 
 NamedElement::NamedElement(unsigned id, std::string name):
     name(name),
-    id(id) {
-    std::println("created element {} with name \"{}\"", id, name.c_str());
-}
+    id(id) {}
 
-NamedElement::~NamedElement() {
-    std::println("deleted element {} with name \"{}\"", id, name.c_str());
-}
+NamedElement::~NamedElement() {}
 
 const std::string NamedElement::getName() const {
     return name;

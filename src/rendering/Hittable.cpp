@@ -1,6 +1,6 @@
 #include "Hittable.h"
 
-Hittable::Hittable(unsigned id, const std::string name, Material* material):
+Hittable::Hittable(unsigned id, const std::string name, const Material* material):
     NamedElement(id, name),
     material(material) {}
 
@@ -49,11 +49,11 @@ void Hittable::setTransform(Transform t) {
     global_aabb = calculateGlobalAABB();
 }
 
-Material* Hittable::getMaterial() const {
+const Material* Hittable::getMaterial() const {
     return material;
 }
 
-void Hittable::setMaterial(Material* material) {
+void Hittable::setMaterial(const Material* material) {
     this->material = material;
 }
 

@@ -21,11 +21,11 @@ enum class ScatterResult {
 
 class Material: public NamedElement {
 protected:
-    Texture* texture;
-    Medium* medium;
+    const Texture* texture;
+    const Medium* medium;
 
 public:
-    Material(unsigned id, const std::string name, Texture* texture, Medium* medium);
+    Material(unsigned id, const std::string name, const Texture* texture, const Medium* medium);
     virtual ~Material() = default;
 
     virtual ScatterResult scatter(
@@ -42,9 +42,9 @@ public:
     virtual bool hasNEE() const;
     virtual Color BRDF(const Vec3& in_dir, const Vec3& out_dir, const HitInfo& rec) const;
 
-    Texture* getTexture() const;
-    void setTexture(Texture* texture);
+    const Texture* getTexture() const;
+    void setTexture(const Texture* texture);
 
-    Medium* getMedium() const;
-    void setMedium(Medium* medium);
+    const Medium* getMedium() const;
+    void setMedium(const Medium* medium);
 };

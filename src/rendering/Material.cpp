@@ -1,6 +1,6 @@
 #include "Material.h"
 
-Material::Material(unsigned id, const std::string name, Texture* texture, Medium* medium):
+Material::Material(unsigned id, const std::string name, const Texture* texture, const Medium* medium):
     NamedElement(id, name),
     texture(texture),
     medium(medium) {}
@@ -30,18 +30,18 @@ Color Material::BRDF(const Vec3& in_dir, const Vec3& out_dir, const HitInfo& rec
     return Vec3(0.0f);
 }
 
-Texture* Material::getTexture() const {
+const Texture* Material::getTexture() const {
     return texture;
 }
 
-void Material::setTexture(Texture* texture) {
+void Material::setTexture(const Texture* texture) {
     this->texture = texture;
 }
 
-Medium* Material::getMedium() const {
+const Medium* Material::getMedium() const {
     return medium;
 }
 
-void Material::setMedium(Medium* medium) {
+void Material::setMedium(const Medium* medium) {
     this->medium = medium;
 }

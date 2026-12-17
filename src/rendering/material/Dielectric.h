@@ -6,7 +6,7 @@ class Dielectric: public Material {
 private:
 
 public:
-    Dielectric(unsigned id, const std::string name, Texture* texture, Medium* medium);
+    Dielectric(unsigned id, const std::string name, const Texture* texture, const Medium* medium);
 
     ScatterResult scatter(
         Ray& ray,

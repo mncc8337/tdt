@@ -212,7 +212,7 @@ const Color RayTracer::trace(Ray ray, const Scene& scene) const {
             throughput *= surface_attenuation;
         } else if(result == ScatterResult::Refracted) {
             directly_sampled_light = nullptr;
-            Medium* object_medium = rec.material->getMedium();
+            const Medium* object_medium = rec.material->getMedium();
             if(object_medium) {
                 if(rec.front_face) {
                     if(medium_stack_size < medium_stack.size())

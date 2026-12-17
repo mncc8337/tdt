@@ -43,14 +43,23 @@ jobs:
           mv build/bin/Release/tdt.exe build/bin/Release/tdt-${{ matrix.platform.name }}-${{ matrix.config.name }}.exe
         fi
 
+    - name: Prepare Artifact
+      run: |
+        mkdir -p dist
+        if [ -f "build/bin/tdt" ]; then
+          mv build/bin/tdt dist/tdt-${{ matrix.platform.name }}-${{ matrix.config.name }}
+        fi
+
+        if [ -f "build/bin/Release/tdt.exe" ]; then
+          mv build/bin/Release/tdt.exe dist/tdt-${{ matrix.platform.name }}-${{ matrix.config.name }}.exe
+        fi
+
+        cp -a assets/. dist/
+
     - name: Upload Artifact
       uses: actions/upload-artifact@v7
       with:
         name: tdt-${{ matrix.platform.name }}-${{ matrix.config.name }}
         if-no-files-found: ignore
-        path: |
-          build/bin/tdt-*
-          build/bin/Release/tdt-*
-          assets
+        path: dist/
         retention-days: 14
-

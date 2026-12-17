@@ -16,7 +16,7 @@ struct SurfaceSample {
 class Hittable: public NamedElement {
 protected:
     Transform transform;
-    Material* material;
+    const Material* material;
 
     AABB local_aabb;
     AABB global_aabb;
@@ -26,7 +26,7 @@ protected:
     void refreshAABB();
 
 public:
-    Hittable(unsigned id, const std::string name, Material* material);
+    Hittable(unsigned id, const std::string name, const Material* material);
     virtual ~Hittable();
     virtual HitInfo hit(const Ray& ray) const = 0;
     virtual Vec2 getUV(const HitInfo& rec) const = 0;
@@ -36,8 +36,8 @@ public:
     const Transform& getTransform() const;
     void setTransform(Transform t);
 
-    Material* getMaterial() const;
-    void setMaterial(Material* material);
+    const Material* getMaterial() const;
+    void setMaterial(const Material* material);
 };
 
 // for the BVHNode template

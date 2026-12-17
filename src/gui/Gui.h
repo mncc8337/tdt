@@ -22,8 +22,8 @@
 
 class Gui {
 private:
-    Camera& camera;
-    Scene& scene;
+    Camera camera;
+    Scene scene;
     RayTracer tracer;
 
     sf::RenderWindow window;
@@ -126,13 +126,16 @@ private:
     void saveSceneWithDialog();
     void loadSceneWithDialog();
 
+    const Texture* getFirstTexture();
+    const Material* getFirstMaterial();
+
     // creators/loaders (queued via postAction)
     void createSphere();
     void createMesh();
     void createMaterial();
     void createColorTexture();
     void createImageTexture();
-    void createMedium();
+    void createHomogeneous();
 
     void setSelectedObject(const Hittable* object, bool open_menu = true);
     void setSelectedMaterial(const Material* material, bool open_menu = true);
@@ -173,7 +176,7 @@ private:
     void drawPostprocessingTab();
 
 public:
-    Gui(Camera& camera, Scene& scene, unsigned width = 300, unsigned height = 300);
+    Gui(unsigned width = 300, unsigned height = 300);
     ~Gui();
 
     void run();

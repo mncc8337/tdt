@@ -10,7 +10,7 @@ static float reflectance(float cosine, float ri) {
     return r0 + (1 - r0) * icos * icos * icos * icos * icos;
 }
 
-Dielectric::Dielectric(unsigned id, const std::string name, Texture* texture, Medium* medium):
+Dielectric::Dielectric(unsigned id, const std::string name, const Texture* texture, const Medium* medium):
     Material(id, name, texture, medium) {}
 
 ScatterResult Dielectric::scatter(

@@ -7,7 +7,7 @@ class FineParticle: public Material {
 private:
 
 public:
-    FineParticle(unsigned id, const std::string name, Texture* texture, Homogeneous* medium);
+    FineParticle(unsigned id, const std::string name, const Texture* texture, const Homogeneous* medium);
 
     ScatterResult scatter(
         Ray& ray,

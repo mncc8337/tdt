@@ -1,7 +1,7 @@
 #include "FineParticle.h"
 #include "misc/floatcmp.h"
 
-FineParticle::FineParticle(unsigned id, const std::string name, Texture* texture, Homogeneous* medium):
+FineParticle::FineParticle(unsigned id, const std::string name, const Texture* texture, const Homogeneous* medium):
     Material(id, name, texture, medium) {}
 
 ScatterResult FineParticle::scatter(

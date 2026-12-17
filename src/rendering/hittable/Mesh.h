@@ -16,8 +16,8 @@ private:
     AABB calculateLocalAABB() const override;
 
 public:
-    Mesh(unsigned id, const std::string name, Material* material, const std::vector<RawTriangle>& tris);
-    Mesh(unsigned id, const std::string name, Material* material, std::string filename);
+    Mesh(unsigned id, const std::string name, const Material* material, const std::vector<RawTriangle>& tris);
+    Mesh(unsigned id, const std::string name, const Material* material, std::string filename);
 
     const std::string& getFilename() const;
     const std::vector<RawTriangle>& getTriangles() const;

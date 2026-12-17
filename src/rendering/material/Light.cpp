@@ -3,7 +3,7 @@
 Light::Light(
     unsigned id,
     const std::string name,
-    Texture* texture,
+    const Texture* texture,
     const float emission_strength,
     const Color color
 ):

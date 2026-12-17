@@ -11,7 +11,7 @@ public:
     Sphere(
         unsigned id,
         const std::string name,
-        Material* material
+        const Material* material
     );
 
     HitInfo hit(const Ray& ray) const override;
