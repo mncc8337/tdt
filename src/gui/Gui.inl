@@ -1,7 +1,10 @@
 #pragma once
+
 #include "Gui.h"
 #include "imgui.h"
 #include "misc/NamedElement.h"
+#include "misc/Typename.h"
+
 #include <map>
 
 template <typename Item, typename OnChanged>

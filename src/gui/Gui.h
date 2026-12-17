@@ -115,8 +115,6 @@ private:
 
     sf::VideoMode initialWindowSize();
 
-    std::string getTypeName(const std::type_info& ti);
-
     void resetSelection();
 
     void postAction(std::function<void()> action);

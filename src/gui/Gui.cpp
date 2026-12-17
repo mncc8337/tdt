@@ -1,12 +1,7 @@
 #include "Gui.h"
+
 #include <SFML/Window/Keyboard.hpp>
 #include <SFML/Window/Mouse.hpp>
-#include <cstring>
-
-#if defined(__GNUC__) || defined(__clang__)
-#include <cxxabi.h>
-#endif
-
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "imgui-SFML.h"
@@ -26,6 +21,8 @@
 #include "rendering/material/Light.h"
 #include "rendering/Medium.h"
 #include "rendering/medium/Homogeneous.h"
+
+#include <cstring>
 
 namespace {
 std::filesystem::path sceneFileDirectory(const std::filesystem::path& scene_file) {
@@ -80,19 +77,6 @@ Gui::~Gui() {
         render_thread.join();
     }
     ImGui::SFML::Shutdown();
-}
-
-std::string Gui::getTypeName(const std::type_info& ti) {
-#if defined(__GNUC__) || defined(__clang__)
-    int status = 0;
-    std::unique_ptr<char, void(*)(void*)> res{
-        abi::__cxa_demangle(ti.name(), nullptr, nullptr, &status),
-        std::free
-    };
-    return (status == 0) ? res.get() : ti.name();
-#else
-    return ti.name();
-#endif
 }
 
 void Gui::resetSelection() {
@@ -194,7 +178,7 @@ void Gui::saveWithDialog() {
 void Gui::saveSceneWithDialog() {
     NFD::Guard nfdGuard;
     NFD::UniquePath outPath;
-    nfdfilteritem_t filterItem[] = {{"Scene", "tdt"}};
+    nfdfilteritem_t filterItem[] = {{"Scene", "json"}};
     const nfdnchar_t* default_path = dialogDefaultPath(scene_directory);
 
     nfdresult_t result = NFD::SaveDialog(outPath, filterItem, 1, default_path);
@@ -216,7 +200,7 @@ void Gui::saveSceneWithDialog() {
 void Gui::loadSceneWithDialog() {
     NFD::Guard nfdGuard;
     NFD::UniquePath inPath;
-    nfdfilteritem_t filterItem[] = {{"Scene", "tdt"}};
+    nfdfilteritem_t filterItem[] = {{"Scene", "json"}};
     const nfdnchar_t* default_path = dialogDefaultPath(scene_directory);
 
     nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path);

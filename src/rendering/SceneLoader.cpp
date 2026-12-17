@@ -11,6 +11,7 @@
 #include "medium/Homogeneous.h"
 #include "texture/ImageTexture.h"
 #include "texture/SolidTexture.h"
+#include "misc/Typename.h"
 
 #include <nlohmann/json.hpp>
 
@@ -57,32 +58,6 @@ std::optional<unsigned> refID(const json& node, const char* key) {
     if(!node.contains(key) or node.at(key).is_null())
         return std::nullopt;
     return node.at(key).get<unsigned>();
-}
-
-const char* mediumType(const Medium* medium) {
-    if(dynamic_cast<const Homogeneous*>(medium)) return "Homogeneous";
-    return "Medium";
-}
-
-const char* textureType(const Texture* texture) {
-    if(dynamic_cast<const ColorTexture*>(texture)) return "ColorTexture";
-    if(dynamic_cast<const ImageTexture*>(texture)) return "ImageTexture";
-    return nullptr;
-}
-
-const char* materialType(const Material* material) {
-    if(dynamic_cast<const Matte*>(material)) return "Matte";
-    if(dynamic_cast<const Metal*>(material)) return "Metal";
-    if(dynamic_cast<const Light*>(material)) return "Light";
-    if(dynamic_cast<const Dielectric*>(material)) return "Dielectric";
-    if(dynamic_cast<const FineParticle*>(material)) return "FineParticle";
-    return nullptr;
-}
-
-const char* objectType(const Hittable* object) {
-    if(dynamic_cast<const Sphere*>(object)) return "Sphere";
-    if(dynamic_cast<const Mesh*>(object)) return "Mesh";
-    return nullptr;
 }
 
 bool sameContents(const fs::path& a, const fs::path& b) {
@@ -239,7 +214,7 @@ bool SceneLoader::save(
         json node = {
             {"id", medium->getID()},
             {"name", medium->getName()},
-            {"type", mediumType(medium.get())},
+            {"type", getTypeName(typeid(*medium))},
             {"ior", medium->getIOR()}
         };
         if(const auto* h = dynamic_cast<const Homogeneous*>(medium.get())) {
@@ -255,7 +230,7 @@ bool SceneLoader::save(
             json node = {
                 {"id", texture->getID()},
                 {"name", texture->getName()},
-                {"type", textureType(texture.get())}
+                {"type", getTypeName(typeid(*texture))}
             };
             if(const auto* color = dynamic_cast<const ColorTexture*>(texture.get())) {
                 node["color"] = vecToJson(color->getColor());
@@ -272,7 +247,7 @@ bool SceneLoader::save(
             json node = {
                 {"id", material->getID()},
                 {"name", material->getName()},
-                {"type", materialType(material.get())},
+                {"type", getTypeName(typeid(*material))},
                 {"texture", material->getTexture() ? json(material->getTexture()->getID()) : json(nullptr)},
                 {"medium", material->getMedium() ? json(material->getMedium()->getID()) : json(nullptr)}
             };
@@ -294,7 +269,7 @@ bool SceneLoader::save(
             json node = {
                 {"id", object->getID()},
                 {"name", object->getName()},
-                {"type", objectType(object.get())},
+                {"type", getTypeName(typeid(*object))},
                 {"material", object->getMaterial() ? json(object->getMaterial()->getID()) : json(nullptr)},
                 {"transform", std::move(transform)}
             };
