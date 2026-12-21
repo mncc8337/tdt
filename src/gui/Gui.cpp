@@ -922,6 +922,18 @@ void Gui::drawTracerTab() {
         });
     }
 
+    std::pair<Color, Color> sky = tracer.getSky();
+    if(ImGui::ColorEdit3("Sky low", &sky.first[0])) {
+        postAction([this, sky]() {
+            tracer.setSky(sky.first, sky.second);
+        });
+    }
+    if(ImGui::ColorEdit3("Sky high", &sky.second[0])) {
+        postAction([this, sky]() {
+            tracer.setSky(sky.first, sky.second);
+        });
+    }
+
     int max_bounces = tracer.getMaxBounces();
     if(ImGui::InputInt("Max bounces", &max_bounces, 1, 10)) {
         postNonResetAction([this, max_bounces]() {

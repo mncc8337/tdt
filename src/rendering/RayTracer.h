@@ -1,5 +1,6 @@
 #pragma once
 
+#include <utility>
 #include <vector>
 
 #include "Camera.h"
@@ -16,6 +17,8 @@ private:
     unsigned pass = 0;
 
     bool lazy = false;
+
+    std::pair<Color, Color> sky = std::make_pair(Color(1), Color(0, 0, 1));
 
     std::vector<Color> buffer;
 
@@ -41,6 +44,9 @@ public:
 
     const bool& getLazy() const;
     const void setLazy(bool l);
+
+    const std::pair<Color, Color>& getSky() const;
+    void setSky(Color skyl, Color skyh);
 
     const std::vector<Color>& getBuffer() const;
 
