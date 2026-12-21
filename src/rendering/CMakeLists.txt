@@ -9,6 +9,7 @@ target_sources(tdt
     Medium.cpp
     Texture.cpp
     Hittable.cpp
+    Skybox.cpp
     RayTracer.cpp
 )
 
@@ -18,3 +19,4 @@ add_subdirectory(hittable)
 add_subdirectory(material)
 add_subdirectory(medium)
 add_subdirectory(texture)
+add_subdirectory(skybox)

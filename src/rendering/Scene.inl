@@ -71,3 +71,67 @@ void Scene::eraseOwnedIf(std::vector<std::unique_ptr<T>>& items, Predicate&& pre
         items.end()
     );
 }
+
+template <typename T>
+void Scene::remove(const T* item) {
+    static_assert(
+        std::is_base_of_v<Hittable, T> ||
+        std::is_base_of_v<Material, T> ||
+        std::is_base_of_v<Texture, T> ||
+        std::is_base_of_v<Medium, T>,
+        "Scene::remove is not implemented for this type"
+    );
+
+    if constexpr(std::is_base_of_v<Hittable, T>) {
+        Hittable* target = findOwned(objects, item);
+        if(!target) return;
+
+        std::erase(lights, target);
+        eraseOwnedIf(objects, [target](Hittable* owned) { return owned == target; });
+        buildBVH();
+    } else if constexpr(std::is_base_of_v<Material, T>) {
+        Material* target = findOwned(materials, item);
+        if(!target) return;
+
+        // FIXME:
+        // throw an exception when the material is used by an object
+        // for now just silently drop the request
+        for(const auto& object : objects) {
+            if(object->getMaterial() == target)
+                return;
+        }
+
+        eraseOwnedIf(materials, [target](Material* owned) { return owned == target; });
+    } else if constexpr(std::is_base_of_v<Texture, T>) {
+        Texture* target = findOwned(textures, item);
+        if(!target) return;
+
+        // FIXME:
+        // throw an exception when the texture is used by a material
+        // for now just silently drop the request
+        for(const auto& material : materials) {
+            if(material->getTexture() == target)
+                return;
+        }
+
+        eraseOwnedIf(textures, [target](Texture* owned) { return owned == target; });
+    } else if constexpr(std::is_base_of_v<Medium, T>) {
+        Medium* target = findOwned(mediums, item);
+        if(!target) return;
+
+        // FIXME:
+        // throw an exception when the medium is used by a material
+        // for now just silently drop the request
+        for(const auto& material : materials) {
+            if(material->getMedium() == target)
+                return;
+        }
+
+        // FIXME:
+        // throw an exception when trying to delete the global medium
+        if(global_medium == target)
+            return;
+
+        eraseOwnedIf(mediums, [target](Medium* owned) { return owned == target; });
+    }
+}

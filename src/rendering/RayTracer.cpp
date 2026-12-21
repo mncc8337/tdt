@@ -68,15 +68,6 @@ const void RayTracer::setLazy(bool l) {
     lazy = l;
 }
 
-const std::pair<Color, Color>& RayTracer::getSky() const {
-    return sky;
-}
-
-void RayTracer::setSky(Color skyl, Color skyh) {
-    sky.first = skyl;
-    sky.second = skyh;
-}
-
 const std::vector<Color>& RayTracer::getBuffer() const {
     return buffer;
 }
@@ -141,9 +132,7 @@ const Color RayTracer::trace(Ray ray, const Scene& scene) const {
 
         if(!obj) {
             // only hit the skybox if the ray hit neither the objects nor the current medium
-            // TODO: impl SkyBox class
-            float ncos = (ray.direction.dot(Vec3(0, 1, 0)) + 1.0f) / 2.0f;
-            final_color += throughput * sky.first.lerp(sky.second, ncos);
+            final_color += throughput * scene.getSkybox()->get(ray.direction);
             break;
         }
 

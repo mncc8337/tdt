@@ -13,7 +13,11 @@
 #include "nfd.hpp"
 #include "rendering/hittable/Mesh.h"
 #include "rendering/hittable/Sphere.h"
+#include "rendering/material/Dielectric.h"
+#include "rendering/material/FineParticle.h"
+#include "rendering/material/Light.h"
 #include "rendering/material/Matte.h"
+#include "rendering/material/Metal.h"
 #include "rendering/medium/Homogeneous.h"
 #include "rendering/texture/ImageTexture.h"
 #include "rendering/texture/SolidTexture.h"
@@ -85,21 +89,15 @@ static inline std::string dialogDefaultPath(const std::filesystem::path& directo
     return std::string(reinterpret_cast<const char*>(utf8.data()), utf8.size());
 }
 
-namespace {
-// translation for the generic below
-void remove_item(Scene& scene, const Hittable* hittable) {
-    scene.remove_object(hittable);
+template <typename Type>
+void Gui::drawCreateField(const char* label, const char* const kinds[], int arr_size) {
+    ImGui::Text("%s", label);
+    static int selected = 0;
+    ImGui::SetNextItemWidth(-120.0f);
+    ImGui::Combo("##", &selected, kinds, arr_size);
+    ImGui::SameLine();
+    if(ImGui::Button("Create")) create(static_cast<Type>(selected));
 }
-void remove_item(Scene& scene, const Material* material) {
-    scene.remove_material(material);
-}
-void remove_item(Scene& scene, const Texture* texture) {
-    scene.remove_texture(texture);
-}
-void remove_item(Scene& scene, const Medium* medium) {
-    scene.remove_medium(medium);
-}
-} // namespace
 
 template <typename ItemType, typename Setter>
 void Gui::drawListing(
@@ -209,7 +207,7 @@ void Gui::drawRenameField(ItemType* selected_item) {
 
     if(ImGui::Button("Delete item")) {
         postAction([this, selected_item]() {
-            remove_item(scene, selected_item);
+            scene.remove(selected_item);
             resetSelection();
         });
     }
@@ -224,15 +222,14 @@ template <>
 inline void Gui::create<Sphere>() {
     postAction([this]() {
         // should always succeed since there is a fallback material created by the gui
-        const Hittable& sphereRef = scene.add<Sphere>("Sphere", getFirstMaterial());
-        Hittable* sphere = const_cast<Hittable*>(&sphereRef);
+        const Hittable& sphere = scene.add<Sphere>("Sphere", getFirstMaterial());
         // place at origin
-        Transform t = sphere->getTransform();
-        t.move(Vec3(0, 0, 0));
-        scene.set_transform(sphere, t);
+        Transform t = sphere.getTransform();
+        t.move(camera.getDirection() * 3 + camera.getPosition());
+        scene.set_transform(&sphere, t);
         // set_transform already called scene.buildBVH()
         // so we dont need to call it again
-        setSelectedObject(sphere);
+        setSelectedObject(&sphere);
     });
 }
 
@@ -240,7 +237,7 @@ template <>
 inline void Gui::create<Mesh>() {
     NFD::Guard nfdGuard;
     NFD::UniquePath inPath;
-    nfdfilteritem_t filterItem[] = {{"OBJ mesh", "obj"}};
+    nfdfilteritem_t filterItem[] = {{"OBJ mesh", "obj"}, {"All files", "*"}};
     const std::string default_path = dialogDefaultPath(scene_directory);
 
     nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path.empty() ? nullptr : default_path.c_str());
@@ -248,13 +245,17 @@ inline void Gui::create<Mesh>() {
         std::filesystem::path p(inPath.get());
         postAction([this, p]() {
             try {
-                const Hittable& meshRef = scene.add<Mesh>(
+                const Hittable& mesh = scene.add<Mesh>(
                     p.stem().string(),
                     getFirstMaterial(),
                     p.string()
                 );
-                scene.buildBVH();
-                setSelectedObject(&meshRef);
+                Transform t = mesh.getTransform();
+                t.move(camera.getDirection() * 3 + camera.getPosition());
+                scene.set_transform(&mesh, t);
+                // set_transform already called scene.buildBVH()
+                // so we dont need to call it again
+                setSelectedObject(&mesh);
             } catch (const std::exception& e) {
                 printf("Failed to load mesh: %s\n", e.what());
             }
@@ -275,6 +276,40 @@ inline void Gui::create<Matte>() {
 }
 
 template <>
+inline void Gui::create<Light>() {
+    postAction([this]() {
+        Material& m = scene.add<Light>("Light", getFirstTexture(), 1.0f, Color(1.0f));
+        setSelectedMaterial(&m);
+    });
+}
+
+template <>
+inline void Gui::create<Metal>() {
+    postAction([this]() {
+        Material& m = scene.add<Metal>("Metal", getFirstTexture(), 0.1f);
+        setSelectedMaterial(&m);
+    });
+}
+
+template <>
+inline void Gui::create<Dielectric>() {
+    postAction([this]() {
+        Material& m = scene.add<Dielectric>("Dielectric", getFirstTexture(), getFirstMedium());
+        setSelectedMaterial(&m);
+    });
+}
+
+template <>
+inline void Gui::create<FineParticle>() {
+    postAction([this]() {
+        const Homogeneous* medium = dynamic_cast<const Homogeneous*>(getFirstMedium());
+        if(!medium) medium = &scene.add<Homogeneous>("Medium", 1.0f, Color(0.0f), Color(0.0f), 1.0f);
+        Material& m = scene.add<FineParticle>("FineParticle", getFirstTexture(), medium);
+        setSelectedMaterial(&m);
+    });
+}
+
+template <>
 inline void Gui::create<ColorTexture>() {
     postAction([this]() {
         Texture& t = scene.add<ColorTexture>("Color", Color(1.0f));
@@ -286,7 +321,10 @@ template <>
 inline void Gui::create<ImageTexture>() {
     NFD::Guard nfdGuard;
     NFD::UniquePath inPath;
-    nfdfilteritem_t filterItem[] = {{"Image", "png,jpg,jpeg,bmp,tga"}};
+    nfdfilteritem_t filterItem[] = {
+        {"Image", "png,jpg,jpeg,bmp,tga,gif,psd,hdr,pic,pnm,ppm,pgm,pbm"},
+        {"All files", "*"}
+    };
     const std::string default_path = dialogDefaultPath(scene_directory);
 
     nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path.empty() ? nullptr : default_path.c_str());

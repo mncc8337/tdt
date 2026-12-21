@@ -12,7 +12,8 @@ Homogeneous::Homogeneous(
     const Color sigma_s,
     const float density
 ):
-    Medium(id, name, ior),
+    Medium(id, name),
+    ior(ior),
     sigma_a(sigma_a),
     sigma_s(sigma_s),
     density(density) {
@@ -33,6 +34,14 @@ void Homogeneous::refreshEffSigma() {
         !fequal0(eff_sigma_s.y) ||
         !fequal0(eff_sigma_s.z)
     );
+}
+
+const float& Homogeneous::getIOR() const {
+    return ior;
+}
+
+void Homogeneous::setIOR(const float t) {
+    ior = t;
 }
 
 const Color& Homogeneous::getSigmaA() const {

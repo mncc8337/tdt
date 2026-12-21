@@ -98,7 +98,8 @@ private:
         Medium,
         Camera,
         Render,
-        PostProcess
+        PostProcess,
+        Skybox
     };
 
     // set when an outliner selection should reveal the matching tab
@@ -133,6 +134,16 @@ private:
     template <typename T>
     void create();
 
+    enum class NewObject { Sphere, Mesh };
+    enum class NewMaterial { Matte, Light, Metal, Dielectric, FineParticle };
+    enum class NewTexture { ColorTexture, ImageTexture };
+    enum class NewMedium { Homogeneous };
+
+    void create(NewObject kind);
+    void create(NewMaterial kind);
+    void create(NewTexture kind);
+    void create(NewMedium kind);
+
     void setSelectedObject(const Hittable* object, bool open_menu = true);
     void setSelectedMaterial(const Material* material, bool open_menu = true);
     void setSelectedTexture(const Texture* texture, bool open_menu = true);
@@ -144,6 +155,9 @@ private:
     void updateRenderState();
     void handlePicking();
     void cameraControls();
+
+    template <typename Type>
+    void drawCreateField(const char* label, const char* const kinds[], int arr_size);
 
     template <typename ItemType, typename Setter>
     void drawListing(
@@ -170,6 +184,7 @@ private:
     void drawCameraTab();
     void drawTracerTab();
     void drawPostprocessingTab();
+    void drawSkyboxTab();
 
 public:
     Gui(unsigned width = 300, unsigned height = 300);

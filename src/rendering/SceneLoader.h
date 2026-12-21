@@ -12,6 +12,15 @@ class Scene;
 class SceneLoader {
 public:
     // camera is optional: files saved without one leave the camera untouched
-    static bool save(const Scene& scene, const std::filesystem::path& path, const Camera* camera = nullptr);
-    static bool load(Scene& scene, const std::filesystem::path& path, Camera* camera = nullptr);
+    static bool save(
+        const std::filesystem::path& path,
+        const Scene& scene,
+        const Camera& camera
+    );
+
+    static bool load(
+        const std::filesystem::path& path,
+        Scene& scene,
+        Camera& camera
+    );
 };

@@ -2,15 +2,15 @@
   "camera": {
     "aperture": 0.019999999552965164,
     "direction": [
-      0.0,
-      -0.2516338527202606,
-      -0.9678224921226501
+      0.14520563185214996,
+      -0.20533667504787445,
+      -0.9678594470024109
     ],
     "focal_length": 1.4299999475479126,
     "position": [
-      0.0,
-      1.5,
-      2.5
+      -0.14791275560855865,
+      1.6530681848526,
+      3.7998504638671875
     ]
   },
   "global_medium": 2,
@@ -86,10 +86,10 @@
         1.0,
         1.0
       ],
-      "emission_strength": 12.0,
+      "emission_strength": 2.5,
       "id": 23,
       "medium": null,
-      "name": "area light",
+      "name": "light",
       "texture": 5,
       "type": "Light"
     },
@@ -111,7 +111,7 @@
     {
       "density": 1.0,
       "id": 0,
-      "ior": 1.5,
+      "ior": null,
       "name": "clear glass",
       "sigma_a": [
         0.0,
@@ -128,7 +128,7 @@
     {
       "density": 0.800000011920929,
       "id": 1,
-      "ior": 1.0,
+      "ior": null,
       "name": "smoke",
       "sigma_a": [
         0.019999999552965164,
@@ -143,40 +143,25 @@
       "type": "Homogeneous"
     },
     {
+      "density": 1.0,
       "id": 2,
-      "ior": 1.0,
+      "ior": null,
       "name": "vacuum",
-      "type": "Medium"
+      "sigma_a": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sigma_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "type": "Homogeneous"
     }
   ],
-  "next_id": 38,
+  "next_id": 44,
   "objects": [
-    {
-      "geometry": {
-        "path": "plane.obj"
-      },
-      "id": 25,
-      "material": 14,
-      "name": "floor",
-      "transform": {
-        "rotation": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          5.0,
-          1.0,
-          5.0
-        ],
-        "translation": [
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "type": "Mesh"
-    },
     {
       "geometry": {
         "path": "stanford-bunny.obj"
@@ -233,49 +218,23 @@
       "geometry": {
         "path": "plane.obj"
       },
-      "id": 26,
-      "material": 15,
-      "name": "back wall",
+      "id": 25,
+      "material": 14,
+      "name": "floor",
       "transform": {
         "rotation": [
-          1.5707963705062866,
+          0.0,
           0.0,
           0.0
         ],
         "scale": [
-          2.5,
+          2.200000047683716,
           1.0,
-          2.5
+          2.200000047683716
         ],
         "translation": [
           0.0,
-          1.600000023841858,
-          -1.75
-        ]
-      },
-      "type": "Mesh"
-    },
-    {
-      "geometry": {
-        "path": "plane.obj"
-      },
-      "id": 27,
-      "material": 15,
-      "name": "left wall",
-      "transform": {
-        "rotation": [
           0.0,
-          0.0,
-          -1.5707963705062866
-        ],
-        "scale": [
-          2.5,
-          1.0,
-          2.5
-        ],
-        "translation": [
-          -2.200000047683716,
-          1.0,
           0.5
         ]
       },
@@ -309,32 +268,6 @@
     },
     {
       "geometry": {
-        "path": "plane.obj"
-      },
-      "id": 28,
-      "material": 15,
-      "name": "right wall",
-      "transform": {
-        "rotation": [
-          0.0,
-          0.0,
-          1.5707963705062866
-        ],
-        "scale": [
-          2.5,
-          1.0,
-          2.5
-        ],
-        "translation": [
-          2.200000047683716,
-          1.0,
-          0.5
-        ]
-      },
-      "type": "Mesh"
-    },
-    {
-      "geometry": {
         "path": "dodecahedron.obj"
       },
       "id": 32,
@@ -355,58 +288,6 @@
           0.7300000190734863,
           0.20999999344348907,
           0.75
-        ]
-      },
-      "type": "Mesh"
-    },
-    {
-      "geometry": {
-        "path": "cube-uv.obj"
-      },
-      "id": 33,
-      "material": 18,
-      "name": "dice cube",
-      "transform": {
-        "rotation": [
-          0.0,
-          0.5,
-          0.0
-        ],
-        "scale": [
-          0.2199999988079071,
-          0.2199999988079071,
-          0.2199999988079071
-        ],
-        "translation": [
-          0.10000000149011612,
-          0.2199999988079071,
-          0.75
-        ]
-      },
-      "type": "Mesh"
-    },
-    {
-      "geometry": {
-        "path": "cube.obj"
-      },
-      "id": 34,
-      "material": 22,
-      "name": "smoke box",
-      "transform": {
-        "rotation": [
-          0.0,
-          0.3499999940395355,
-          0.0
-        ],
-        "scale": [
-          0.2800000011920929,
-          0.41999998688697815,
-          0.2800000011920929
-        ],
-        "translation": [
-          1.1200000047683716,
-          0.38999998569488525,
-          -0.7799999713897705
         ]
       },
       "type": "Mesh"
@@ -439,6 +320,58 @@
     },
     {
       "geometry": {
+        "path": "cube-uv.obj"
+      },
+      "id": 33,
+      "material": 18,
+      "name": "dice cube",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.5,
+          0.0
+        ],
+        "scale": [
+          0.2199999988079071,
+          0.2199999988079071,
+          0.2199999988079071
+        ],
+        "translation": [
+          0.10000000149011612,
+          0.2199999988079071,
+          0.75
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "none"
+      },
+      "id": 43,
+      "material": 23,
+      "name": "Sphere",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1000.0,
+          1000.0,
+          1000.0
+        ],
+        "translation": [
+          1000.0,
+          1000.0,
+          -1000.0
+        ]
+      },
+      "type": "Sphere"
+    },
+    {
+      "geometry": {
         "path": "none"
       },
       "id": 36,
@@ -462,34 +395,22 @@
         ]
       },
       "type": "Sphere"
-    },
-    {
-      "geometry": {
-        "path": "plane.obj"
-      },
-      "id": 29,
-      "material": 23,
-      "name": "area light",
-      "transform": {
-        "rotation": [
-          3.1415927410125732,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          0.4000000059604645,
-          1.0,
-          0.4000000059604645
-        ],
-        "translation": [
-          0.0,
-          2.299999952316284,
-          -0.20000000298023224
-        ]
-      },
-      "type": "Mesh"
     }
   ],
+  "skybox": {
+    "high": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "intensitive": 1.690000057220459,
+    "low": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "type": "SimpleSkybox"
+  },
   "textures": [
     {
       "color": [
@@ -574,20 +495,38 @@
     {
       "id": 11,
       "name": "earth tex",
-      "type": "ImageTexture",
-      "path": "earth.jpg"
+      "path": "earth.jpg",
+      "type": "ImageTexture"
     },
     {
       "id": 12,
       "name": "sun tex",
-      "type": "ImageTexture",
-      "path": "sun.jpg"
+      "path": "sun.jpg",
+      "type": "ImageTexture"
     },
     {
       "id": 13,
       "name": "dice tex",
-      "type": "ImageTexture",
-      "path": "dice.png"
+      "path": "dice.png",
+      "type": "ImageTexture"
+    },
+    {
+      "id": 39,
+      "name": "docklands_02_4k",
+      "path": "docklands_02_4k.hdr",
+      "type": "ImageTexture"
+    },
+    {
+      "id": 40,
+      "name": "citrus_orchard_road_puresky_4k",
+      "path": "citrus_orchard_road_puresky_4k.hdr",
+      "type": "ImageTexture"
+    },
+    {
+      "id": 41,
+      "name": "citrus_orchard_road_8k",
+      "path": "citrus_orchard_road_8k.hdr",
+      "type": "ImageTexture"
     }
   ],
   "version": 2

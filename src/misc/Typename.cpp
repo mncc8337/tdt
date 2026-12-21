@@ -13,7 +13,7 @@ std::string getTypeName(const std::type_info& ti) {
         abi::__cxa_demangle(ti.name(), nullptr, nullptr, &status),
         std::free
     };
-    return (status == 0) ? res.get() : ti.name();
+    return (status == 0 && res) ? res.get() : ti.name();
 #else
     return ti.name();
 #endif

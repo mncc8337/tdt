@@ -11,6 +11,8 @@
 #include "medium/Homogeneous.h"
 #include "texture/ImageTexture.h"
 #include "texture/SolidTexture.h"
+#include "skybox/SimpleSkybox.h"
+#include "skybox/ImageSkybox.h"
 #include "misc/Typename.h"
 
 #include <nlohmann/json.hpp>
@@ -169,9 +171,9 @@ Expected* resolve(const StagedScene& staged, const json& node, const char* key) 
 } // namespace
 
 bool SceneLoader::save(
-    const Scene& scene,
     const std::filesystem::path& path,
-    const Camera* camera
+    const Scene& scene,
+    const Camera& camera
 ) {
     const fs::path scene_dir = sceneDirectory(path);
     std::error_code dir_error;
@@ -185,14 +187,33 @@ bool SceneLoader::save(
     json root;
     root["version"] = SCENE_FORMAT_VERSION;
     root["next_id"] = scene.next_id;
-    if(camera) {
-        root["camera"] = {
-            {"focal_length", camera->getFocalLength()},
-            {"aperture", camera->getAperture()},
-            {"position", vecToJson(camera->getPosition())},
-            {"direction", vecToJson(camera->getDirection())}
+    root["camera"] = {
+        {"focal_length", camera.getFocalLength()},
+        {"aperture", camera.getAperture()},
+        {"position", vecToJson(camera.getPosition())},
+        {"direction", vecToJson(camera.getDirection())}
+    };
+
+    if(const Skybox* skybox = scene.getSkybox()) {
+        json skyjs = {
+            {"type", getTypeName(*skybox)},
+            {"intensitive", skybox->getIntensitive()}
         };
+        if(const auto* simple = dynamic_cast<const SimpleSkybox*>(skybox)) {
+            const auto& colors = simple->get();
+            skyjs["low"] = vecToJson(colors.first);
+            skyjs["high"] = vecToJson(colors.second);
+        } else if(const auto* image = dynamic_cast<const ImageSkybox*>(skybox)) {
+            skyjs["texture"] = image->get() ? json(image->get()->getID()) : json(nullptr);
+        } else {
+            std::cerr << "scene save: unsupported skybox type\n";
+            return false;
+        }
+        root["skybox"] = std::move(skyjs);
+    } else {
+        root["skybox"] = nullptr;
     }
+
     const Medium* owned_global = nullptr;
     for(const auto& medium : scene.mediums) {
         if(medium.get() == scene.global_medium) {
@@ -214,10 +235,10 @@ bool SceneLoader::save(
         json node = {
             {"id", medium->getID()},
             {"name", medium->getName()},
-            {"type", getTypeName(typeid(*medium))},
-            {"ior", medium->getIOR()}
+            {"type", getTypeName(*medium)},
         };
         if(const auto* h = dynamic_cast<const Homogeneous*>(medium.get())) {
+            node["ior"], h->getIOR();
             node["sigma_a"] = vecToJson(h->getSigmaA());
             node["sigma_s"] = vecToJson(h->getSigmaS());
             node["density"] = h->getDensity();
@@ -230,7 +251,7 @@ bool SceneLoader::save(
             json node = {
                 {"id", texture->getID()},
                 {"name", texture->getName()},
-                {"type", getTypeName(typeid(*texture))}
+                {"type", getTypeName(*texture)}
             };
             if(const auto* color = dynamic_cast<const ColorTexture*>(texture.get())) {
                 node["color"] = vecToJson(color->getColor());
@@ -247,7 +268,7 @@ bool SceneLoader::save(
             json node = {
                 {"id", material->getID()},
                 {"name", material->getName()},
-                {"type", getTypeName(typeid(*material))},
+                {"type", getTypeName(*material)},
                 {"texture", material->getTexture() ? json(material->getTexture()->getID()) : json(nullptr)},
                 {"medium", material->getMedium() ? json(material->getMedium()->getID()) : json(nullptr)}
             };
@@ -269,7 +290,7 @@ bool SceneLoader::save(
             json node = {
                 {"id", object->getID()},
                 {"name", object->getName()},
-                {"type", getTypeName(typeid(*object))},
+                {"type", getTypeName(*object)},
                 {"material", object->getMaterial() ? json(object->getMaterial()->getID()) : json(nullptr)},
                 {"transform", std::move(transform)}
             };
@@ -306,7 +327,11 @@ bool SceneLoader::save(
     return true;
 }
 
-bool SceneLoader::load(Scene& scene, const std::filesystem::path& path, Camera* camera) {
+bool SceneLoader::load(
+    const std::filesystem::path& path,
+    Scene& scene,
+    Camera& camera
+) {
     std::ifstream file(path);
     if(!file.is_open()) {
         std::cerr << "scene load: cannot open " << path << '\n';
@@ -323,6 +348,7 @@ bool SceneLoader::load(Scene& scene, const std::filesystem::path& path, Camera* 
 
     const fs::path scene_dir = sceneDirectory(path);
     StagedScene staged;
+    std::unique_ptr<Skybox> loaded_skybox = nullptr;
 
     try {
         if(root.at("version").get<std::uint32_t>() != SCENE_FORMAT_VERSION)
@@ -334,9 +360,7 @@ bool SceneLoader::load(Scene& scene, const std::filesystem::path& path, Camera* 
             const std::string type = node.at("type").get<std::string>();
 
             std::unique_ptr<Medium> medium;
-            if(type == "Medium") {
-                medium = std::make_unique<Medium>(id, name, node.value("ior", 1.0f));
-            } else if(type == "Homogeneous") {
+            if(type == "Homogeneous") {
                 medium = std::make_unique<Homogeneous>(
                     id,
                     name,
@@ -470,21 +494,45 @@ bool SceneLoader::load(Scene& scene, const std::filesystem::path& path, Camera* 
                 throw std::runtime_error("scene load: global medium has the wrong type");
         }
 
+        if(root.contains("skybox") && !root.at("skybox").is_null()) {
+            const auto& sky = root.at("skybox");
+            const std::string type = sky.at("type").get<std::string>();
+            const float intensitive = sky.value("intensitive", 1.0f);
+
+            if(type == "SimpleSkybox") {
+                Color low = sky.contains("low") ? vecFromJson(sky.at("low")) : Color(1.0f);
+                Color high = sky.contains("high") ? vecFromJson(sky.at("high")) : Color(0.0f, 0.0f, 1.0f);
+                loaded_skybox = std::make_unique<SimpleSkybox>(intensitive, low, high);
+            } else if(type == "ImageSkybox") {
+                const auto texture_id = refID(sky, "texture");
+                ImageTexture* texture = nullptr;
+                if(texture_id) {
+                    const auto found = staged.by_id.find(*texture_id);
+                    if(found == staged.by_id.end())
+                        throw std::runtime_error("scene load: dangling skybox texture id");
+                    texture = dynamic_cast<ImageTexture*>(found->second);
+                    if(!texture)
+                        throw std::runtime_error("scene load: skybox texture has the wrong type");
+                }
+                loaded_skybox = std::make_unique<ImageSkybox>(intensitive, texture);
+            } else {
+                throw std::runtime_error("scene load: unknown skybox type");
+            }
+        }
+
         // restore the view only after the whole file validated, so a broken
         // scene does not move a perfectly good camera
-        if(camera and root.contains("camera")) {
-            const auto& cam = root.at("camera");
-            const Vec3 position = cam.contains("position")
-                ? vecFromJson(cam.at("position"))
-                : camera->getPosition();
-            camera->setFocalLength(cam.value("focal_length", camera->getFocalLength()));
-            camera->setAperture(cam.value("aperture", camera->getAperture()));
-            // setPosition does not rebuild the orientation, so apply the
-            // direction afterwards via setDirection (which does)
-            camera->setPosition(position);
-            if(cam.contains("direction"))
-                camera->setDirection(vecFromJson(cam.at("direction")));
-        }
+        const auto& camjs = root.at("camera");
+        const Vec3 position = camjs.contains("position")
+            ? vecFromJson(camjs.at("position"))
+            : camera.getPosition();
+        camera.setFocalLength(camjs.value("focal_length", camera.getFocalLength()));
+        camera.setAperture(camjs.value("aperture", camera.getAperture()));
+        // setPosition does not rebuild the orientation, so apply the
+        // direction afterwards via setDirection (which does)
+        camera.setPosition(position);
+        if(camjs.contains("direction"))
+            camera.setDirection(vecFromJson(camjs.at("direction")));
     } catch(const std::exception& error) {
         std::cerr << "scene load: " << error.what() << '\n';
         return false;
@@ -498,6 +546,9 @@ bool SceneLoader::load(Scene& scene, const std::filesystem::path& path, Camera* 
     scene.mediums = std::move(staged.mediums);
     scene.next_id = staged.next_id;
     scene.global_medium = staged.global_medium;
+    if(loaded_skybox) {
+        scene.setSkybox(std::move(loaded_skybox));
+    }
 
     for(const auto& object : scene.objects) {
         if(object->getMaterial() and object->getMaterial()->isEmissive())

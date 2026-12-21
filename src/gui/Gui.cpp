@@ -19,8 +19,12 @@
 #include "rendering/material/Matte.h"
 #include "rendering/material/Dielectric.h"
 #include "rendering/material/Light.h"
+#include "rendering/material/FineParticle.h"
 #include "rendering/Medium.h"
 #include "rendering/medium/Homogeneous.h"
+#include "rendering/skybox/SimpleSkybox.h"
+#include "rendering/skybox/ImageSkybox.h"
+#include "misc/Typename.h"
 
 #include <cstring>
 
@@ -64,11 +68,12 @@ Gui::Gui(unsigned width, unsigned height):
     window.setFramerateLimit(60);
 
     // add placeholder assets
-    scene.add<Medium>("vacuum");
+    scene.add<Homogeneous>("vacuum");
     scene.add<Matte>(
-        "white matte",
+        "matte",
         &scene.add<ColorTexture>("white", Vec3(1.0f))
     );
+    scene.setSkybox(std::make_unique<SimpleSkybox>(1.0f, Color(1.0f), Color(0.0f, 0.0f, 1.0f)));
 }
 
 Gui::~Gui() {
@@ -162,7 +167,10 @@ bool Gui::save(const std::filesystem::path &filename) {
 void Gui::saveWithDialog() {
     NFD::Guard nfdGuard;
     NFD::UniquePath outPath;
-    nfdfilteritem_t filterItem[] = {{"Image", "png,jpg,bmp,tga"}};
+    nfdfilteritem_t filterItem[] = {
+        {"Image", "png,jpg,jpeg,bmp,tga,gif,psd,hdr,pic,pnm,ppm,pgm,pbm"},
+        {"All files", "*"}
+    };
     const std::string default_path = dialogDefaultPath(scene_directory);
 
     nfdresult_t result = NFD::SaveDialog(outPath, filterItem, 1, default_path.empty() ? nullptr : default_path.c_str());
@@ -178,7 +186,7 @@ void Gui::saveWithDialog() {
 void Gui::saveSceneWithDialog() {
     NFD::Guard nfdGuard;
     NFD::UniquePath outPath;
-    nfdfilteritem_t filterItem[] = {{"Scene", "json"}};
+    nfdfilteritem_t filterItem[] = {{"Scene", "json"}, {"All files", "*"}};
     const std::string default_path = dialogDefaultPath(scene_directory);
 
     nfdresult_t result = NFD::SaveDialog(outPath, filterItem, 1, default_path.empty() ? nullptr : default_path.c_str());
@@ -188,7 +196,7 @@ void Gui::saveSceneWithDialog() {
             path.replace_extension(".json");
         // saving only reads the scene, but it still needs a stable snapshot
         std::lock_guard<std::mutex> lock(scene_mutex);
-        if(SceneLoader::save(scene, path, &camera))
+        if(SceneLoader::save(path, scene, camera))
             scene_directory = sceneFileDirectory(path);
     } else if(result == NFD_CANCEL) {
         // do nothing
@@ -200,7 +208,7 @@ void Gui::saveSceneWithDialog() {
 void Gui::loadSceneWithDialog() {
     NFD::Guard nfdGuard;
     NFD::UniquePath inPath;
-    nfdfilteritem_t filterItem[] = {{"Scene", "json"}};
+    nfdfilteritem_t filterItem[] = {{"Scene", "json"}, {"All files", "*"}};
     const std::string default_path = dialogDefaultPath(scene_directory);
 
     nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path.empty() ? nullptr : default_path.c_str());
@@ -208,7 +216,7 @@ void Gui::loadSceneWithDialog() {
         // queued like other scene edits: applyPendingActions holds the mutex,
         // so the old scene is deallocated only after the current pass ends.
         postAction([this, path = std::filesystem::path(inPath.get())]() {
-            if(SceneLoader::load(scene, path, &camera)) {
+            if(SceneLoader::load(path, scene, camera)) {
                 scene_directory = sceneFileDirectory(path);
                 // every element pointer held by the GUI belonged to the
                 // old scene and is dangling now
@@ -248,7 +256,7 @@ const Medium* Gui::getFirstMedium() {
     const Medium* med;
 
     if(scene.getMediums().empty()) {
-        med = &scene.add<Medium>("vacuum");
+        med = &scene.add<Homogeneous>("vacuum");
     } else {
         med = scene.getMediums().front().get();
     }
@@ -549,14 +557,43 @@ void Gui::drawRenderWindow() {
     ImGui::End();
 }
 
+void Gui::create(NewObject kind) {
+    switch(kind) {
+        case NewObject::Sphere: create<Sphere>(); break;
+        case NewObject::Mesh:   create<Mesh>();   break;
+    }
+}
+
+void Gui::create(NewMaterial kind) {
+    switch(kind) {
+        case NewMaterial::Matte:        create<Matte>();        break;
+        case NewMaterial::Light:        create<Light>();        break;
+        case NewMaterial::Metal:        create<Metal>();        break;
+        case NewMaterial::Dielectric:   create<Dielectric>();   break;
+        case NewMaterial::FineParticle: create<FineParticle>(); break;
+    }
+}
+
+void Gui::create(NewTexture kind) {
+    switch(kind) {
+        case NewTexture::ColorTexture: create<ColorTexture>(); break;
+        case NewTexture::ImageTexture: create<ImageTexture>(); break;
+    }
+}
+
+void Gui::create(NewMedium kind) {
+    switch(kind) {
+        case NewMedium::Homogeneous: create<Homogeneous>(); break;
+    }
+}
+
 void Gui::drawListingWindow() {
     ImGui::Begin("Listing");
 
     if(ImGui::BeginTabBar("##listing_tabs", ImGuiTabBarFlags_Reorderable)) {
         if(ImGui::BeginTabItem("Objects")) {
-            if(ImGui::Button("Create new Sphere")) create<Sphere>();
-            ImGui::SameLine();
-            if(ImGui::Button("Create new Mesh")) create<Mesh>();
+            static const char* const kinds[] = {"Sphere", "Mesh"};
+            drawCreateField<NewObject>("New Object", kinds, IM_ARRAYSIZE(kinds));
 
             ImGui::Separator();
 
@@ -571,7 +608,8 @@ void Gui::drawListingWindow() {
         }
 
         if(ImGui::BeginTabItem("Material")) {
-            if(ImGui::Button("Create new Material")) create<Matte>();
+            static const char* const kinds[] = {"Matte", "Light", "Metal", "Dielectric", "FineParticle"};
+            drawCreateField<NewMaterial>("New Material", kinds, IM_ARRAYSIZE(kinds));
 
             ImGui::Separator();
 
@@ -585,9 +623,8 @@ void Gui::drawListingWindow() {
         }
 
         if(ImGui::BeginTabItem("Texture")) {
-            if(ImGui::Button("Create new ColorTexture")) create<ColorTexture>();
-            ImGui::SameLine();
-            if(ImGui::Button("Create new ImageTexture")) create<ImageTexture>();
+            static const char* const kinds[] = {"ColorTexture", "ImageTexture"};
+            drawCreateField<NewTexture>("New Texture", kinds, IM_ARRAYSIZE(kinds));
 
             ImGui::Separator();
 
@@ -602,7 +639,8 @@ void Gui::drawListingWindow() {
         }
 
         if(ImGui::BeginTabItem("Medium")) {
-            if(ImGui::Button("Create new Homogeneous")) create<Homogeneous>();
+            static const char* const kinds[] = {"Homogeneous"};
+            drawCreateField<NewMedium>("New Medium", kinds, IM_ARRAYSIZE(kinds));
 
             ImGui::Separator();
 
@@ -633,6 +671,10 @@ void Gui::drawPropertiesWindow() {
     if(ImGui::BeginTabBar("##properties_tabs", ImGuiTabBarFlags_Reorderable)) {
         if(ImGui::BeginTabItem("Render", nullptr, tab_flags(PropertiesTab::Render))) {
             drawTracerTab();
+            ImGui::EndTabItem();
+        }
+        if(ImGui::BeginTabItem("Skybox", nullptr, tab_flags(PropertiesTab::Skybox))) {
+            drawSkyboxTab();
             ImGui::EndTabItem();
         }
         if(ImGui::BeginTabItem("Camera", nullptr, tab_flags(PropertiesTab::Camera))) {
@@ -712,6 +754,120 @@ void Gui::drawPostprocessingTab() {
 
     if(ImGui::DragFloat("Gamma", &gamma, 0.01f, 0.1f, 5.0f)) {
         is_display_dirty = true;
+    }
+}
+
+void Gui::drawSkyboxTab() {
+    Skybox* skybox = scene.getSkybox();
+    if(!skybox) {
+        ImGui::TextDisabled("No skybox configured.");
+        return;
+    }
+
+    auto image_textures = [&]() {
+        std::vector<ImageTexture*> items;
+        items.reserve(scene.getTextures().size());
+        for(const auto& tex : scene.getTextures()) {
+            if(auto* image = dynamic_cast<ImageTexture*>(tex.get())) {
+                items.push_back(image);
+            }
+        }
+        return items;
+    };
+
+    ImGui::Text("Current type: %s", getTypeName(*skybox).c_str());
+
+
+    static int selected_skybox_kind = 0;
+    int replaced = 0;
+    const char* kinds[] = {"SimpleSkybox", "ImageSkybox"};
+    ImGui::SetNextItemWidth(-120.0f);
+    ImGui::Combo(
+        "##",
+        &selected_skybox_kind,
+        kinds,
+        IM_ARRAYSIZE(kinds)
+    );
+
+    bool same_kind = (
+        (selected_skybox_kind == 0 && dynamic_cast<SimpleSkybox*>(skybox))
+        || (selected_skybox_kind == 1 && dynamic_cast<ImageSkybox*>(skybox))
+    );
+
+    if(!same_kind) {
+        if(selected_skybox_kind == 1) {
+            std::vector<ImageTexture*> available = image_textures();
+            if(available.empty()) {
+                ImGui::TextDisabled("No ImageTexture available.");
+            } else {
+                if(ImGui::Button("Replace")) {
+                    const ImageTexture* chosen = available.front();
+                    postAction([this, chosen]() {
+                        float intensitive = scene.getSkybox() ? scene.getSkybox()->getIntensitive() : 1.0f;
+                        scene.setSkybox(std::make_unique<ImageSkybox>(intensitive, chosen));
+                    });
+                }
+            }
+        } else {
+            postAction([this]() {
+                float intensitive = scene.getSkybox() ? scene.getSkybox()->getIntensitive() : 1.0f;
+                scene.setSkybox(std::make_unique<SimpleSkybox>(intensitive, Color(1), Color(0, 0, 1)));
+            });
+        }
+    }
+
+    ImGui::Separator();
+
+    float intensitive = skybox->getIntensitive();
+    if(ImGui::DragFloat("Intensitive", &intensitive, 0.01f, 0.0f, 100.0f)) {
+        postAction([this, intensitive]() {
+            scene.getSkybox()->setIntensitive(intensitive);
+        });
+    }
+
+    if(SimpleSkybox* simple_sb = dynamic_cast<SimpleSkybox*>(skybox)) {
+        std::pair<Color, Color> sky = simple_sb->get();
+        bool changed = false;
+
+        if(ImGui::ColorEdit3("Sky high", &sky.second[0])) {
+            changed = true;
+        }
+        if(ImGui::ColorEdit3("Sky low", &sky.first[0])) {
+            changed = true;
+        }
+
+        if(changed) {
+            postAction([this, simple_sb, sky]() {
+                simple_sb->set(sky);
+            });
+        }
+    } else if(ImageSkybox* image_sb = dynamic_cast<ImageSkybox*>(skybox)) {
+        std::vector<ImageTexture*> available = image_textures();
+        if(available.empty()) {
+            ImGui::TextDisabled("No ImageTexture available to assign.");
+            return;
+        }
+
+        int selected = 0;
+        std::vector<std::string> labels;
+        labels.reserve(available.size());
+        for(const auto* tex : available) {
+            labels.push_back(std::string(tex->getName()) + " #" + std::to_string(tex->getID()));
+        }
+        auto itemGetter = [](void* data, int index, const char** out) {
+            const auto& strings = *static_cast<const std::vector<std::string>*>(data);
+            *out = strings[index].c_str();
+            return true;
+        };
+        static int current_image_texture = 0;
+        if(ImGui::Combo("Image", &current_image_texture, itemGetter, &labels, (int)labels.size())) {
+            const ImageTexture* chosen = available[current_image_texture];
+            postAction([this, image_sb, chosen]() {
+                image_sb->set(chosen);
+            });
+        }
+    } else {
+        ImGui::TextDisabled("not implemented.");
     }
 }
 
@@ -830,18 +986,6 @@ void Gui::drawTracerTab() {
                 tracer_buffer_copy.resize(new_tex_size.x * new_tex_size.y);
                 display_pixels.resize(new_tex_size.x * new_tex_size.y);
             }
-        });
-    }
-
-    std::pair<Color, Color> sky = tracer.getSky();
-    if(ImGui::ColorEdit3("Sky low", &sky.first[0])) {
-        postAction([this, sky]() {
-            tracer.setSky(sky.first, sky.second);
-        });
-    }
-    if(ImGui::ColorEdit3("Sky high", &sky.second[0])) {
-        postAction([this, sky]() {
-            tracer.setSky(sky.first, sky.second);
         });
     }
 
@@ -1025,14 +1169,14 @@ void Gui::drawMediumProperties(Medium* medium) {
     ImGui::Text("Name");
     drawRenameField(medium);
 
-    float ior = medium->getIOR();
-    if(ImGui::DragFloat("IOR", &ior, 0.01f, 0.01f, 10.0f)) {
-        postAction([medium, ior]() {
-            medium->setIOR(ior);
-        });
-    }
-
     if(Homogeneous* h = dynamic_cast<Homogeneous*>(medium)) {
+        float ior = h->getIOR();
+        if(ImGui::DragFloat("IOR", &ior, 0.01f, 0.01f, 10.0f)) {
+            postAction([h, ior]() {
+                h->setIOR(ior);
+            });
+        }
+
         Color sigma_a = h->getSigmaA();
         if(ImGui::ColorEdit3("Absorption (sigma_a)", &sigma_a[0])) {
             postAction([h, sigma_a]() {

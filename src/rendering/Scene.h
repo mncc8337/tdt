@@ -9,6 +9,7 @@
 #include "Texture.h"
 #include "Medium.h"
 #include "LightSample.h"
+#include "Skybox.h"
 #include "dsa/BVHNode.h"
 
 #define SCENE_BVH_THRESHOLD 2
@@ -28,10 +29,10 @@ private:
     std::vector<Hittable*> lights;
 
     Medium* global_medium = nullptr;
+    std::unique_ptr<Skybox> skybox = nullptr;
 
     std::unique_ptr<BVHNode> bvh_root = nullptr;
 
-    // ids are per-scene now, no longer a global counter in NamedElement
     unsigned next_id = 0;
 
     template <typename Item>
@@ -55,20 +56,21 @@ public:
     template <typename T, typename... Args>
     T& add(unsigned id, Args&&... args);
 
-    void remove_object(const Hittable* object);
+    template <typename T>
+    void remove(const T* item);
+
     void set_transform(const Hittable* object, const Transform& transform);
     void set_material(const Hittable* object, const Material* material);
 
-    void remove_material(const Material* material);
     void set_texture(const Material* material, const Texture* texture);
     void set_medium(const Material* material, const Medium* medium);
 
-    void remove_texture(const Texture* texture);
-
-    void remove_medium(const Medium* medium);
-
     const Medium& getGlobalMedium() const;
     void setGlobalMedium(Medium& medium);
+
+    const Skybox* getSkybox() const;
+    Skybox* getSkybox();
+    void setSkybox(std::unique_ptr<Skybox> new_skybox);
 
     const std::vector<std::unique_ptr<Hittable>>& getObjects() const;
     const std::vector<std::unique_ptr<Material>>& getMaterials() const;

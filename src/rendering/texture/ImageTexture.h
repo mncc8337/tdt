@@ -20,4 +20,3 @@ public:
 
     Color get(const HitInfo& rec) const override;
 };
-

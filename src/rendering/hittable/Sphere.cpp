@@ -68,16 +68,20 @@ HitInfo Sphere::hit(const Ray& ray) const {
     return info;
 }
 
-Vec2 Sphere::getUV(const HitInfo& rec) const {
+Vec2 Sphere::getUV(Vec3 normal) {
     const float pi = std::numbers::pi_v<float>;
-    Vec3 n_prime = transform.getInverseRotationMatrix() * rec.normal;
-    float theta = std::acos(std::clamp(n_prime.y, -1.0f, 1.0f)); // clamping to prevent nan
-    float phi = std::atan2(n_prime.z, n_prime.x) + pi;
+    float theta = std::acos(std::clamp(normal.y, -1.0f, 1.0f)); // clamping to prevent nan
+    float phi = std::atan2(normal.z, normal.x) + pi;
 
     return Vec2(
         phi / (2.0f * pi),
         theta / pi
     );
+}
+
+Vec2 Sphere::getUV(const HitInfo& rec) const {
+    Vec3 n_prime = transform.getInverseRotationMatrix() * rec.normal;
+    return Sphere::getUV(n_prime);
 }
 
 bool Sphere::samplePoint(const Vec3& viewpoint, SurfaceSample& sample) const {

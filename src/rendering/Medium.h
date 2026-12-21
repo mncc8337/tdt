@@ -5,15 +5,11 @@
 #include "misc/NamedElement.h"
 
 class Medium: public NamedElement {
-private:
-    float ior;
-
 public:
-    Medium(unsigned id, const std::string name, const float ior = 1.0f);
+    Medium(unsigned id, const std::string name);
     virtual ~Medium() = default;
 
-    const float& getIOR() const;
-    void setIOR(const float t);
+    virtual const float& getIOR() const = 0;
 
     // Try to advance the ray by up to `distance`.
     // On success, returns `distance` and multiplies `throughput` by the
@@ -24,5 +20,5 @@ public:
     // NOTE:
     // we dont move the ray when succeed because we most likely to move the ray afterward
     // via scatter() in the pipeline
-    virtual float transmit(Ray& ray, Color& throughput, const float& distance) const;
+    virtual float transmit(Ray& ray, Color& throughput, const float& distance) const = 0;
 };
