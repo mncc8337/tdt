@@ -20,17 +20,20 @@ void Camera::computeOrientation() {
 }
 
 Ray Camera::getRayAt(Vec2 uv, bool jitter) const {
+    // point on the focal plane (at distance focal_length along the view axis)
+    Vec3 target = position + focal_length * w + uv.x * u + uv.y * v;
+
     Ray ray;
     ray.origin = position;
-    ray.direction = focal_length * w + uv.x * u + uv.y * v;
 
     if(jitter and !fequal0(aperture)) {
-        // offset ray origin for defocus effect
+        // offset ray origin for defocus (thin lens); direction is re-aimed at
+        // the same focal-plane point so objects at focal_length stay sharp
         Vec2 defocus_jitter = RNG::pointInCircle(aperture / 2.0f);
         ray.origin += u * defocus_jitter.x + v * defocus_jitter.y;
     }
 
-    ray.direction.normalize();
+    ray.direction = (target - ray.origin).normalized();
     return ray;
 }
 

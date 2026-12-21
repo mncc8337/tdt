@@ -238,7 +238,7 @@ bool SceneLoader::save(
             {"type", getTypeName(*medium)},
         };
         if(const auto* h = dynamic_cast<const Homogeneous*>(medium.get())) {
-            node["ior"], h->getIOR();
+            node["ior"] = h->getIOR();
             node["sigma_a"] = vecToJson(h->getSigmaA());
             node["sigma_s"] = vecToJson(h->getSigmaS());
             node["density"] = h->getDensity();

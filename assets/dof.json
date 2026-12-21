@@ -1,0 +1,261 @@
+{
+  "camera": {
+    "aperture": 0.07999999821186066,
+    "direction": [
+      0.7629799842834473,
+      -0.10180417448282242,
+      -0.6383553147315979
+    ],
+    "focal_length": 2.7699999809265137,
+    "position": [
+      -7.950122356414795,
+      2.5944507122039795,
+      9.010538101196289
+    ]
+  },
+  "global_medium": 0,
+  "materials": [
+    {
+      "id": 2,
+      "medium": 0,
+      "name": "white matte",
+      "texture": 1,
+      "type": "Matte"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 1.0,
+      "id": 9,
+      "medium": 0,
+      "name": "Light",
+      "texture": 1,
+      "type": "Light"
+    },
+    {
+      "id": 11,
+      "medium": 0,
+      "name": "orange matte",
+      "texture": 10,
+      "type": "Matte"
+    }
+  ],
+  "mediums": [
+    {
+      "density": 1.0,
+      "id": 0,
+      "ior": 1.0,
+      "name": "vacuum",
+      "sigma_a": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sigma_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "type": "Homogeneous"
+    }
+  ],
+  "next_id": 12,
+  "objects": [
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 3,
+      "material": 11,
+      "name": "plane",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          10.0,
+          1.0,
+          10.0
+        ],
+        "translation": [
+          0.0,
+          0.0,
+          -0.800000011920929
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "none"
+      },
+      "id": 8,
+      "material": 9,
+      "name": "Sphere",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          3.440000057220459,
+          3.440000057220459,
+          3.440000057220459
+        ],
+        "translation": [
+          -4.140999794006348,
+          7.136000156402588,
+          -6.428999900817871
+        ]
+      },
+      "type": "Sphere"
+    },
+    {
+      "geometry": {
+        "path": "cube-uv.obj"
+      },
+      "id": 6,
+      "material": 2,
+      "name": "cube-uv",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.800000011920929,
+          1.5,
+          0.800000011920929
+        ],
+        "translation": [
+          0.0,
+          1.5,
+          -6.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "cube-uv.obj"
+      },
+      "id": 5,
+      "material": 2,
+      "name": "cube-uv",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.800000011920929,
+          1.5,
+          0.800000011920929
+        ],
+        "translation": [
+          0.0,
+          1.5,
+          -2.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "cube-uv.obj"
+      },
+      "id": 7,
+      "material": 2,
+      "name": "cube-uv",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.800000011920929,
+          1.5,
+          0.800000011920929
+        ],
+        "translation": [
+          0.0,
+          1.5,
+          6.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "cube-uv.obj"
+      },
+      "id": 4,
+      "material": 2,
+      "name": "cube-uv",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.800000011920929,
+          1.5,
+          0.800000011920929
+        ],
+        "translation": [
+          0.0,
+          1.5,
+          2.0
+        ]
+      },
+      "type": "Mesh"
+    }
+  ],
+  "skybox": {
+    "high": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "intensitive": 0.5199999809265137,
+    "low": [
+      0.44607841968536377,
+      0.44607841968536377,
+      0.44607841968536377
+    ],
+    "type": "SimpleSkybox"
+  },
+  "textures": [
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "id": 1,
+      "name": "white",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        1.0,
+        0.3006055951118469,
+        0.27941179275512695
+      ],
+      "id": 10,
+      "name": "orange",
+      "type": "ColorTexture"
+    }
+  ],
+  "version": 2
+}
