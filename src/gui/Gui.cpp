@@ -64,10 +64,10 @@ Gui::Gui(unsigned width, unsigned height):
     window.setFramerateLimit(60);
 
     // add placeholder assets
-    scene.addMedium<Medium>("vacuum");
-    scene.addMaterial<Matte>(
+    scene.add<Medium>("vacuum");
+    scene.add<Matte>(
         "white matte",
-        &scene.addTexture<ColorTexture>("white", Vec3(1.0f))
+        &scene.add<ColorTexture>("white", Vec3(1.0f))
     );
 }
 
@@ -226,7 +226,7 @@ const Texture* Gui::getFirstTexture() {
     const Texture* tex;
 
     if(scene.getTextures().empty()) {
-        tex = &scene.addTexture<ColorTexture>("white", Vec3(1.0f));
+        tex = &scene.add<ColorTexture>("white", Vec3(1.0f));
     } else {
         tex = scene.getTextures().front().get();
     }
@@ -237,7 +237,7 @@ const Material* Gui::getFirstMaterial() {
     const Material* mat;
 
     if(scene.getMaterials().empty()) {
-        mat = &scene.addMaterial<Matte>("matte", getFirstTexture());
+        mat = &scene.add<Matte>("matte", getFirstTexture());
     } else {
         mat = scene.getMaterials().front().get();
     }
@@ -248,7 +248,7 @@ const Medium* Gui::getFirstMedium() {
     const Medium* med;
 
     if(scene.getMediums().empty()) {
-        med = &scene.addMedium<Medium>("vacuum");
+        med = &scene.add<Medium>("vacuum");
     } else {
         med = scene.getMediums().front().get();
     }

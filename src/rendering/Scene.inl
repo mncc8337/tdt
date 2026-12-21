@@ -12,63 +12,37 @@ inline void Scene::reserveID(unsigned id) {
 }
 
 template <typename T, typename... Args>
-const Hittable& Scene::addObject(Args&&... args) {
-    return addObject<T>(nextID(), std::forward<Args>(args)...);
+T& Scene::add(Args&&... args) {
+    return add<T>(nextID(), std::forward<Args>(args)...);
 }
 
 template <typename T, typename... Args>
-const Hittable& Scene::addObject(unsigned id, Args&&... args) {
-    auto ptr = std::make_unique<T>(id, std::forward<Args>(args)...);
-    auto& ref = *ptr;
-    reserveID(id);
-    objects.push_back(std::move(ptr));
+T& Scene::add(unsigned id, Args&&... args) {
+    static_assert(
+        std::is_base_of_v<Hittable, T> ||
+        std::is_base_of_v<Material, T> ||
+        std::is_base_of_v<Texture, T> ||
+        std::is_base_of_v<Medium, T>,
+        "Scene::add is not implemented for this type"
+    );
 
-    if(ref.getMaterial() and ref.getMaterial()->isEmissive()) {
-        lights.push_back(&ref);
+    auto ptr = std::make_unique<T>(id, std::forward<Args>(args)...);
+    T& ref = *ptr;
+    reserveID(id);
+
+    if constexpr(std::is_base_of_v<Hittable, T>) {
+        objects.push_back(std::move(ptr));
+        if(ref.getMaterial() and ref.getMaterial()->isEmissive()) {
+            lights.push_back(&ref);
+        }
+    } else if constexpr(std::is_base_of_v<Material, T>) {
+        materials.push_back(std::move(ptr));
+    } else if constexpr(std::is_base_of_v<Texture, T>) {
+        textures.push_back(std::move(ptr));
+    } else if constexpr(std::is_base_of_v<Medium, T>) {
+        mediums.push_back(std::move(ptr));
     }
 
-    return ref;
-}
-
-template <typename T, typename... Args>
-Material& Scene::addMaterial(Args&&... args) {
-    return addMaterial<T>(nextID(), std::forward<Args>(args)...);
-}
-
-template <typename T, typename... Args>
-Material& Scene::addMaterial(unsigned id, Args&&... args) {
-    auto ptr = std::make_unique<T>(id, std::forward<Args>(args)...);
-    auto& ref = *ptr;
-    reserveID(id);
-    materials.push_back(std::move(ptr));
-    return ref;
-}
-
-template <typename T, typename... Args>
-Texture& Scene::addTexture(Args&&... args) {
-    return addTexture<T>(nextID(), std::forward<Args>(args)...);
-}
-
-template <typename T, typename... Args>
-Texture& Scene::addTexture(unsigned id, Args&&... args) {
-    auto ptr = std::make_unique<T>(id, std::forward<Args>(args)...);
-    auto& ref = *ptr;
-    reserveID(id);
-    textures.push_back(std::move(ptr));
-    return ref;
-}
-
-template <typename T, typename... Args>
-Medium& Scene::addMedium(Args&&... args) {
-    return addMedium<T>(nextID(), std::forward<Args>(args)...);
-}
-
-template <typename T, typename... Args>
-Medium& Scene::addMedium(unsigned id, Args&&... args) {
-    auto ptr = std::make_unique<T>(id, std::forward<Args>(args)...);
-    auto& ref = *ptr;
-    reserveID(id);
-    mediums.push_back(std::move(ptr));
     return ref;
 }
 

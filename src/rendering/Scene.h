@@ -2,6 +2,7 @@
 
 #include <vector>
 #include <memory>
+#include <type_traits>
 
 #include "Hittable.h"
 #include "Material.h"
@@ -49,32 +50,21 @@ public:
     unsigned nextID();
 
     template <typename T, typename... Args>
-    const Hittable& addObject(Args&&... args);
+    T& add(Args&&... args);
     // explicit id, used by the loader (and by anyone restoring saved elements)
     template <typename T, typename... Args>
-    const Hittable& addObject(unsigned id, Args&&... args);
+    T& add(unsigned id, Args&&... args);
+
     void remove_object(const Hittable* object);
     void set_transform(const Hittable* object, const Transform& transform);
     void set_material(const Hittable* object, const Material* material);
 
-    template <typename T, typename... Args>
-    Material& addMaterial(Args&&... args);
-    template <typename T, typename... Args>
-    Material& addMaterial(unsigned id, Args&&... args);
     void remove_material(const Material* material);
     void set_texture(const Material* material, const Texture* texture);
     void set_medium(const Material* material, const Medium* medium);
 
-    template <typename T, typename... Args>
-    Texture& addTexture(Args&&... args);
-    template <typename T, typename... Args>
-    Texture& addTexture(unsigned id, Args&&... args);
     void remove_texture(const Texture* texture);
 
-    template <typename T, typename... Args>
-    Medium& addMedium(Args&&... args);
-    template <typename T, typename... Args>
-    Medium& addMedium(unsigned id, Args&&... args);
     void remove_medium(const Medium* medium);
 
     const Medium& getGlobalMedium() const;

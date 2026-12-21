@@ -224,7 +224,7 @@ template <>
 inline void Gui::create<Sphere>() {
     postAction([this]() {
         // should always succeed since there is a fallback material created by the gui
-        const Hittable& sphereRef = scene.addObject<Sphere>("Sphere", getFirstMaterial());
+        const Hittable& sphereRef = scene.add<Sphere>("Sphere", getFirstMaterial());
         Hittable* sphere = const_cast<Hittable*>(&sphereRef);
         // place at origin
         Transform t = sphere->getTransform();
@@ -248,7 +248,7 @@ inline void Gui::create<Mesh>() {
         std::filesystem::path p(inPath.get());
         postAction([this, p]() {
             try {
-                const Hittable& meshRef = scene.addObject<Mesh>(
+                const Hittable& meshRef = scene.add<Mesh>(
                     p.stem().string(),
                     getFirstMaterial(),
                     p.string()
@@ -269,7 +269,7 @@ inline void Gui::create<Mesh>() {
 template <>
 inline void Gui::create<Matte>() {
     postAction([this]() {
-        Material& m = scene.addMaterial<Matte>("Matte", getFirstTexture());
+        Material& m = scene.add<Matte>("Matte", getFirstTexture());
         setSelectedMaterial(&m);
     });
 }
@@ -277,7 +277,7 @@ inline void Gui::create<Matte>() {
 template <>
 inline void Gui::create<ColorTexture>() {
     postAction([this]() {
-        Texture& t = scene.addTexture<ColorTexture>("Color", Color(1.0f));
+        Texture& t = scene.add<ColorTexture>("Color", Color(1.0f));
         setSelectedTexture(&t);
     });
 }
@@ -294,7 +294,7 @@ inline void Gui::create<ImageTexture>() {
         std::filesystem::path p(inPath.get());
         postAction([this, p]() {
             try {
-                Texture& t = scene.addTexture<ImageTexture>(p.stem().string(), p.string());
+                Texture& t = scene.add<ImageTexture>(p.stem().string(), p.string());
                 setSelectedTexture(&t);
             } catch (const std::exception& e) {
                 printf("Failed to load image texture: %s\n", e.what());
@@ -310,7 +310,7 @@ inline void Gui::create<ImageTexture>() {
 template <>
 inline void Gui::create<Homogeneous>() {
     postAction([this]() {
-        Medium& m = scene.addMedium<Homogeneous>("Medium", 1.0f, Color(0.0f), Color(0.0f), 1.0f);
+        Medium& m = scene.add<Homogeneous>("Medium", 1.0f, Color(0.0f), Color(0.0f), 1.0f);
         setSelectedMedium(&m);
     });
 }
