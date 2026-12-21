@@ -2,6 +2,7 @@
 #include "Scene.h"
 #include <utility>
 #include <algorithm>
+#include "skybox/ImageSkybox.h"
 
 inline unsigned Scene::nextID() {
     return next_id++;
@@ -112,6 +113,11 @@ void Scene::remove(const T* item) {
         for(const auto& material : materials) {
             if(material->getTexture() == target)
                 return;
+        }
+
+        // the skybox may own the texture if it is an ImageSkybox
+        if(const auto* img = dynamic_cast<ImageSkybox*>(skybox.get())) {
+            if(target == img->get()) return;
         }
 
         eraseOwnedIf(textures, [target](Texture* owned) { return owned == target; });
