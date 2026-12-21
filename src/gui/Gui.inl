@@ -6,6 +6,17 @@
 #include "misc/Typename.h"
 
 #include <map>
+#include <cstdio>
+#include <filesystem>
+#include <utility>
+
+#include "nfd.hpp"
+#include "rendering/hittable/Mesh.h"
+#include "rendering/hittable/Sphere.h"
+#include "rendering/material/Matte.h"
+#include "rendering/medium/Homogeneous.h"
+#include "rendering/texture/ImageTexture.h"
+#include "rendering/texture/SolidTexture.h"
 
 template <typename Item, typename OnChanged>
 void Gui::drawResourceCombo(
@@ -61,6 +72,17 @@ static inline std::string toLower(std::string text) {
         [](unsigned char c) { return (char)std::tolower(c); }
     );
     return text;
+}
+
+// NFD::UniquePath/nfdfilteritem_t use the UTF-8 API (nfdchar_t), which is
+// char on every platform. nfdnchar_t is wchar_t on Windows, so passing it to
+// the UTF-8 dialog overloads breaks MSVC builds.
+static inline std::string dialogDefaultPath(const std::filesystem::path& directory) {
+    if(directory.empty())
+        return {};
+
+    const std::u8string utf8 = directory.u8string();
+    return std::string(reinterpret_cast<const char*>(utf8.data()), utf8.size());
 }
 
 namespace {
@@ -191,4 +213,104 @@ void Gui::drawRenameField(ItemType* selected_item) {
             resetSelection();
         });
     }
+}
+
+template <typename T>
+void Gui::create() {
+    static_assert(sizeof(T) == 0, "Gui::create is not implemented for this type");
+}
+
+template <>
+inline void Gui::create<Sphere>() {
+    postAction([this]() {
+        // should always succeed since there is a fallback material created by the gui
+        const Hittable& sphereRef = scene.addObject<Sphere>("Sphere", getFirstMaterial());
+        Hittable* sphere = const_cast<Hittable*>(&sphereRef);
+        // place at origin
+        Transform t = sphere->getTransform();
+        t.move(Vec3(0, 0, 0));
+        scene.set_transform(sphere, t);
+        // set_transform already called scene.buildBVH()
+        // so we dont need to call it again
+        setSelectedObject(sphere);
+    });
+}
+
+template <>
+inline void Gui::create<Mesh>() {
+    NFD::Guard nfdGuard;
+    NFD::UniquePath inPath;
+    nfdfilteritem_t filterItem[] = {{"OBJ mesh", "obj"}};
+    const std::string default_path = dialogDefaultPath(scene_directory);
+
+    nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path.empty() ? nullptr : default_path.c_str());
+    if(result == NFD_OKAY) {
+        std::filesystem::path p(inPath.get());
+        postAction([this, p]() {
+            try {
+                const Hittable& meshRef = scene.addObject<Mesh>(
+                    p.stem().string(),
+                    getFirstMaterial(),
+                    p.string()
+                );
+                scene.buildBVH();
+                setSelectedObject(&meshRef);
+            } catch (const std::exception& e) {
+                printf("Failed to load mesh: %s\n", e.what());
+            }
+        });
+    } else if(result == NFD_CANCEL) {
+        // do nothing
+    } else {
+        printf("Error: %s\n", NFD::GetError());
+    }
+}
+
+template <>
+inline void Gui::create<Matte>() {
+    postAction([this]() {
+        Material& m = scene.addMaterial<Matte>("Matte", getFirstTexture());
+        setSelectedMaterial(&m);
+    });
+}
+
+template <>
+inline void Gui::create<ColorTexture>() {
+    postAction([this]() {
+        Texture& t = scene.addTexture<ColorTexture>("Color", Color(1.0f));
+        setSelectedTexture(&t);
+    });
+}
+
+template <>
+inline void Gui::create<ImageTexture>() {
+    NFD::Guard nfdGuard;
+    NFD::UniquePath inPath;
+    nfdfilteritem_t filterItem[] = {{"Image", "png,jpg,jpeg,bmp,tga"}};
+    const std::string default_path = dialogDefaultPath(scene_directory);
+
+    nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path.empty() ? nullptr : default_path.c_str());
+    if(result == NFD_OKAY) {
+        std::filesystem::path p(inPath.get());
+        postAction([this, p]() {
+            try {
+                Texture& t = scene.addTexture<ImageTexture>(p.stem().string(), p.string());
+                setSelectedTexture(&t);
+            } catch (const std::exception& e) {
+                printf("Failed to load image texture: %s\n", e.what());
+            }
+        });
+    } else if(result == NFD_CANCEL) {
+        // do nothing
+    } else {
+        printf("Error: %s\n", NFD::GetError());
+    }
+}
+
+template <>
+inline void Gui::create<Homogeneous>() {
+    postAction([this]() {
+        Medium& m = scene.addMedium<Homogeneous>("Medium", 1.0f, Color(0.0f), Color(0.0f), 1.0f);
+        setSelectedMedium(&m);
+    });
 }

@@ -30,17 +30,6 @@ std::filesystem::path sceneFileDirectory(const std::filesystem::path& scene_file
         return {};
     return std::filesystem::absolute(scene_file).parent_path();
 }
-
-// NFD::UniquePath/nfdfilteritem_t use the UTF-8 API (nfdchar_t), which is
-// char on every platform. nfdnchar_t is wchar_t on Windows, so passing it to
-// the UTF-8 dialog overloads breaks MSVC builds.
-std::string dialogDefaultPath(const std::filesystem::path& directory) {
-    if(directory.empty())
-        return {};
-
-    const std::u8string utf8 = directory.u8string();
-    return std::string(reinterpret_cast<const char*>(utf8.data()), utf8.size());
-}
 } // namespace
 
 sf::VideoMode Gui::initialWindowSize() {
@@ -255,93 +244,15 @@ const Material* Gui::getFirstMaterial() {
     return mat;
 }
 
-void Gui::createSphere() {
-    postAction([this]() {
-        // should always success since there is a fall back material created by the gui
-        const Hittable& sphereRef = scene.addObject<Sphere>("Sphere", getFirstMaterial());
-        Hittable* sphere = const_cast<Hittable*>(&sphereRef);
-        // place at origin
-        Transform t = sphere->getTransform();
-        t.move(Vec3(0, 0, 0));
-        scene.set_transform(sphere, t);
-        // set_transform already called scene.buildBVH()
-        // so we dont need to call it again
-        setSelectedObject(sphere);
-    });
-}
+const Medium* Gui::getFirstMedium() {
+    const Medium* med;
 
-void Gui::createMesh() {
-    NFD::Guard nfdGuard;
-    NFD::UniquePath inPath;
-    nfdfilteritem_t filterItem[] = {{"OBJ mesh", "obj"}};
-    const std::string default_path = dialogDefaultPath(scene_directory);
-
-    nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path.empty() ? nullptr : default_path.c_str());
-    if(result == NFD_OKAY) {
-        std::filesystem::path p(inPath.get());
-        postAction([this, p]() {
-            try {
-                const Hittable& meshRef = scene.addObject<Mesh>(
-                    p.stem().string(),
-                    getFirstMaterial(),
-                    p.string()
-                );
-                scene.buildBVH();
-                setSelectedObject(&meshRef);
-            } catch (const std::exception& e) {
-                printf("Failed to load mesh: %s\n", e.what());
-            }
-        });
-    } else if(result == NFD_CANCEL) {
-        // do nothing
+    if(scene.getMediums().empty()) {
+        med = &scene.addMedium<Medium>("vacuum");
     } else {
-        printf("Error: %s\n", NFD::GetError());
+        med = scene.getMediums().front().get();
     }
-}
-
-void Gui::createMaterial() {
-    postAction([this]() {
-        Material& m = scene.addMaterial<Matte>("Matte", getFirstTexture());
-        setSelectedMaterial(&m);
-    });
-}
-
-void Gui::createColorTexture() {
-    postAction([this]() {
-        Texture& t = scene.addTexture<ColorTexture>("Color", Color(1.0f));
-        setSelectedTexture(&t);
-    });
-}
-
-void Gui::createImageTexture() {
-    NFD::Guard nfdGuard;
-    NFD::UniquePath inPath;
-    nfdfilteritem_t filterItem[] = {{"Image", "png,jpg,jpeg,bmp,tga"}};
-    const std::string default_path = dialogDefaultPath(scene_directory);
-
-    nfdresult_t result = NFD::OpenDialog(inPath, filterItem, 1, default_path.empty() ? nullptr : default_path.c_str());
-    if(result == NFD_OKAY) {
-        std::filesystem::path p(inPath.get());
-        postAction([this, p]() {
-            try {
-                Texture& t = scene.addTexture<ImageTexture>(p.stem().string(), p.string());
-                setSelectedTexture(&t);
-            } catch (const std::exception& e) {
-                printf("Failed to load image texture: %s\n", e.what());
-            }
-        });
-    } else if(result == NFD_CANCEL) {
-        // do nothing
-    } else {
-        printf("Error: %s\n", NFD::GetError());
-    }
-}
-
-void Gui::createHomogeneous() {
-    postAction([this]() {
-        Medium& m = scene.addMedium<Homogeneous>("Medium", 1.0f, Color(0.0f), Color(0.0f), 1.0f);
-        setSelectedMedium(&m);
-    });
+    return med;
 }
 
 // selecting hierachy:
@@ -643,9 +554,9 @@ void Gui::drawListingWindow() {
 
     if(ImGui::BeginTabBar("##listing_tabs", ImGuiTabBarFlags_Reorderable)) {
         if(ImGui::BeginTabItem("Objects")) {
-            if(ImGui::Button("Create new Sphere")) createSphere();
+            if(ImGui::Button("Create new Sphere")) create<Sphere>();
             ImGui::SameLine();
-            if(ImGui::Button("Create new Mesh")) createMesh();
+            if(ImGui::Button("Create new Mesh")) create<Mesh>();
 
             ImGui::Separator();
 
@@ -660,7 +571,7 @@ void Gui::drawListingWindow() {
         }
 
         if(ImGui::BeginTabItem("Material")) {
-            if(ImGui::Button("Create new Material")) createMaterial();
+            if(ImGui::Button("Create new Material")) create<Matte>();
 
             ImGui::Separator();
 
@@ -674,9 +585,9 @@ void Gui::drawListingWindow() {
         }
 
         if(ImGui::BeginTabItem("Texture")) {
-            if(ImGui::Button("Create new ColorTexture")) createColorTexture();
+            if(ImGui::Button("Create new ColorTexture")) create<ColorTexture>();
             ImGui::SameLine();
-            if(ImGui::Button("Create new ImageTexture")) createImageTexture();
+            if(ImGui::Button("Create new ImageTexture")) create<ImageTexture>();
 
             ImGui::Separator();
 
@@ -691,7 +602,7 @@ void Gui::drawListingWindow() {
         }
 
         if(ImGui::BeginTabItem("Medium")) {
-            if(ImGui::Button("Create new Homogeneous")) createHomogeneous();
+            if(ImGui::Button("Create new Homogeneous")) create<Homogeneous>();
 
             ImGui::Separator();
 

@@ -128,14 +128,10 @@ private:
 
     const Texture* getFirstTexture();
     const Material* getFirstMaterial();
+    const Medium* getFirstMedium();
 
-    // creators/loaders (queued via postAction)
-    void createSphere();
-    void createMesh();
-    void createMaterial();
-    void createColorTexture();
-    void createImageTexture();
-    void createHomogeneous();
+    template <typename T>
+    void create();
 
     void setSelectedObject(const Hittable* object, bool open_menu = true);
     void setSelectedMaterial(const Material* material, bool open_menu = true);
