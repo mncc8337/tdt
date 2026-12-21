@@ -52,7 +52,7 @@ sf::VideoMode Gui::initialWindowSize() {
 }
 
 Gui::Gui(unsigned width, unsigned height):
-    camera(Camera(1.0f, Vec3(0.0f), Vec3(0.0f, 0.0f, -1.0f))),
+    camera(Camera(1.0f, 1.0f, Vec3(0.0f), Vec3(0.0f, 0.0f, -1.0f))),
     tracer(width, height),
     window(initialWindowSize(), "tdt"),
     texture(sf::Vector2u(width, height)),
@@ -714,6 +714,13 @@ void Gui::drawCameraTab() {
     if(ImGui::DragFloat("Focal length", &focal_length, 0.01f, 0.01f, 100.0f)) {
         postAction([this, focal_length]() {
             camera.setFocalLength(focal_length);
+        });
+    }
+
+    float focus_distance = camera.getFocusDistance();
+    if(ImGui::DragFloat("Focus distance", &focus_distance, 0.01f, 0.0f, 100.0f)) {
+        postAction([this, focus_distance]() {
+            camera.setFocusDistance(focus_distance);
         });
     }
 

@@ -189,6 +189,7 @@ bool SceneLoader::save(
     root["next_id"] = scene.next_id;
     root["camera"] = {
         {"focal_length", camera.getFocalLength()},
+        {"focus_distance", camera.getFocusDistance()},
         {"aperture", camera.getAperture()},
         {"position", vecToJson(camera.getPosition())},
         {"direction", vecToJson(camera.getDirection())}
@@ -526,7 +527,9 @@ bool SceneLoader::load(
         const Vec3 position = camjs.contains("position")
             ? vecFromJson(camjs.at("position"))
             : camera.getPosition();
-        camera.setFocalLength(camjs.value("focal_length", camera.getFocalLength()));
+        const float focal_length = camjs.value("focal_length", camera.getFocalLength());
+        camera.setFocalLength(focal_length);
+        camera.setFocusDistance(camjs.value("focus_distance", focal_length));
         camera.setAperture(camjs.value("aperture", camera.getAperture()));
         // setPosition does not rebuild the orientation, so apply the
         // direction afterwards via setDirection (which does)

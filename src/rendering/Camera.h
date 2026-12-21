@@ -7,6 +7,7 @@
 class Camera {
 private:
     float focal_length;
+    float focus_distance;
     float aperture = 0.02f;
 
     Vec3 position;
@@ -18,12 +19,16 @@ private:
 public:
     Camera(
         float focal_length,
+        float focus_distance,
         Vec3 position,
         Vec3 lookat
     );
 
     const float& getFocalLength() const;
     void setFocalLength(const float f);
+
+    const float& getFocusDistance() const;
+    void setFocusDistance(const float s);
 
     const float& getAperture() const;
     void setAperture(const float a);
