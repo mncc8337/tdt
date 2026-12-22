@@ -1009,6 +1009,46 @@ void Gui::drawTracerTab() {
             tracer.setSamplesPerPixel(samples_per_pixel);
         });
     }
+
+    ImGui::SeparatorText("Global medium");
+
+    const auto& mediums = scene.getMediums();
+    const Medium* current_medium = &scene.getGlobalMedium();
+
+    if(mediums.empty()) {
+        ImGui::TextDisabled("No mediums available.");
+    } else {
+        int selected = -1;
+        for(size_t i = 0; i < mediums.size(); i++) {
+            if(mediums[i].get() == current_medium) {
+                selected = (int)i;
+                break;
+            }
+        }
+
+        std::string preview = "(none)";
+        if(selected >= 0) {
+            preview = std::string(mediums[selected]->getName()) + " #" + std::to_string(mediums[selected]->getID());
+        }
+
+        if(ImGui::BeginCombo("Current##global_medium", preview.c_str())) {
+            for(size_t i = 0; i < mediums.size(); i++) {
+                const bool is_selected = ((int)i == selected);
+                std::string label =
+                    std::string(mediums[i]->getName()) + " #" + std::to_string(mediums[i]->getID());
+                if(ImGui::Selectable(label.c_str(), is_selected)) {
+                    Medium* medium = mediums[i].get();
+                    postAction([this, medium]() {
+                        scene.setGlobalMedium(*medium);
+                    });
+                }
+                if(is_selected) {
+                    ImGui::SetItemDefaultFocus();
+                }
+            }
+            ImGui::EndCombo();
+        }
+    }
 }
 
 void Gui::drawObjectProperties(Hittable* object) {

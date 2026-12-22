@@ -1,0 +1,297 @@
+{
+  "camera": {
+    "aperture": 1.399999976158142,
+    "direction": [
+      -0.6229050159454346,
+      -0.28567230701446533,
+      0.7282723784446716
+    ],
+    "focal_length": 1.350000023841858,
+    "focus_distance": 4.829999923706055,
+    "position": [
+      1.7412556409835815,
+      2.6683189868927,
+      -6.161703586578369
+    ]
+  },
+  "global_medium": null,
+  "materials": [
+    {
+      "id": 2,
+      "medium": null,
+      "name": "white matte",
+      "texture": 1,
+      "type": "Matte"
+    },
+    {
+      "id": 7,
+      "medium": null,
+      "name": "copper",
+      "roughness": 1.0,
+      "texture": 12,
+      "type": "Metal"
+    },
+    {
+      "id": 9,
+      "medium": null,
+      "name": "red matte",
+      "texture": 8,
+      "type": "Matte"
+    },
+    {
+      "id": 11,
+      "medium": null,
+      "name": "pink matte",
+      "texture": 10,
+      "type": "Matte"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 49.79999923706055,
+      "id": 14,
+      "medium": null,
+      "name": "Light",
+      "texture": 1,
+      "type": "Light"
+    }
+  ],
+  "mediums": [
+    {
+      "density": 1.0,
+      "id": 0,
+      "ior": 1.0,
+      "name": "vacuum",
+      "sigma_a": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sigma_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "type": "Homogeneous"
+    }
+  ],
+  "next_id": 16,
+  "objects": [
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 3,
+      "material": 7,
+      "name": "plane",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1000.0,
+          1.0,
+          1000.0
+        ],
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "none"
+      },
+      "id": 13,
+      "material": 2,
+      "name": "Sphere",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "translation": [
+          -18.0,
+          10.0,
+          1.777999997138977
+        ]
+      },
+      "type": "Sphere"
+    },
+    {
+      "geometry": {
+        "path": "none"
+      },
+      "id": 5,
+      "material": 11,
+      "name": "Sphere",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          2.7799999713897705,
+          2.7799999713897705,
+          2.7799999713897705
+        ],
+        "translation": [
+          -2.187000036239624,
+          2.7799999713897705,
+          4.196000099182129
+        ]
+      },
+      "type": "Sphere"
+    },
+    {
+      "geometry": {
+        "path": "none"
+      },
+      "id": 4,
+      "material": 2,
+      "name": "Sphere",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "translation": [
+          -1.4961687326431274,
+          1.0,
+          -2.581533193588257
+        ]
+      },
+      "type": "Sphere"
+    },
+    {
+      "geometry": {
+        "path": "none"
+      },
+      "id": 6,
+      "material": 9,
+      "name": "Sphere",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.30000001192092896,
+          0.30000001192092896,
+          0.30000001192092896
+        ],
+        "translation": [
+          -0.9150000214576721,
+          0.30000001192092896,
+          -4.5289998054504395
+        ]
+      },
+      "type": "Sphere"
+    },
+    {
+      "geometry": {
+        "path": "none"
+      },
+      "id": 15,
+      "material": 14,
+      "name": "Sphere",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.699999988079071,
+          0.699999988079071,
+          0.699999988079071
+        ],
+        "translation": [
+          2.7820000648498535,
+          0.699999988079071,
+          -1.9140000343322754
+        ]
+      },
+      "type": "Sphere"
+    }
+  ],
+  "skybox": {
+    "high": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "intensitive": 1.0,
+    "low": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "type": "SimpleSkybox"
+  },
+  "textures": [
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "id": 1,
+      "name": "white",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        1.0,
+        0.5588235259056091,
+        0.5588235259056091
+      ],
+      "id": 8,
+      "name": "red",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        1.0,
+        0.2450980544090271,
+        0.9777976870536804
+      ],
+      "id": 10,
+      "name": "pink",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        1.0,
+        0.5863610506057739,
+        0.2598039507865906
+      ],
+      "id": 12,
+      "name": "copper",
+      "type": "ColorTexture"
+    }
+  ],
+  "version": 2
+}

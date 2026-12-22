@@ -1,0 +1,246 @@
+{
+  "camera": {
+    "aperture": 0.0,
+    "direction": [
+      0.8709768652915955,
+      -0.3839642107486725,
+      -0.3065464496612549
+    ],
+    "focal_length": 2.0,
+    "focus_distance": 2.0,
+    "position": [
+      -8.227926254272461,
+      4.882175445556641,
+      5.181922912597656
+    ]
+  },
+  "global_medium": 0,
+  "materials": [
+    {
+      "id": 4,
+      "medium": null,
+      "name": "door mat",
+      "texture": 1,
+      "type": "Matte"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 80.0,
+      "id": 5,
+      "medium": null,
+      "name": "backlight",
+      "texture": 2,
+      "type": "Light"
+    },
+    {
+      "id": 6,
+      "medium": null,
+      "name": "floor mat",
+      "texture": 3,
+      "type": "Matte"
+    }
+  ],
+  "mediums": [
+    {
+      "density": 0.029999999329447746,
+      "id": 0,
+      "ior": 1.0,
+      "name": "smoke",
+      "sigma_a": [
+        0.019999999552965164,
+        0.019999999552965164,
+        0.019999999552965164
+      ],
+      "sigma_s": [
+        1.2000000476837158,
+        1.2000000476837158,
+        1.2000000476837158
+      ],
+      "type": "Homogeneous"
+    }
+  ],
+  "next_id": 14,
+  "objects": [
+    {
+      "geometry": {
+        "path": "cube.obj"
+      },
+      "id": 8,
+      "material": 4,
+      "name": "door left",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          100.0,
+          100.0,
+          0.10000000149011612
+        ],
+        "translation": [
+          -100.05000305175781,
+          1.0,
+          0.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "cube.obj"
+      },
+      "id": 13,
+      "material": 4,
+      "name": "cube",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          100.0,
+          100.0,
+          0.10000000149011612
+        ],
+        "translation": [
+          -99.80000305175781,
+          102.3499984741211,
+          0.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 7,
+      "material": 6,
+      "name": "floor",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          100.0,
+          1.0,
+          100.0
+        ],
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 12,
+      "material": 5,
+      "name": "slit light",
+      "transform": {
+        "rotation": [
+          1.5707963705062866,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          10.0,
+          1.0,
+          10.0
+        ],
+        "translation": [
+          0.0,
+          1.0,
+          -0.4000000059604645
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "cube.obj"
+      },
+      "id": 9,
+      "material": 4,
+      "name": "door right",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          100.0,
+          100.0,
+          0.10000000149011612
+        ],
+        "translation": [
+          100.05000305175781,
+          1.0,
+          0.0
+        ]
+      },
+      "type": "Mesh"
+    }
+  ],
+  "skybox": {
+    "high": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "intensitive": 1.0,
+    "low": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "type": "SimpleSkybox"
+  },
+  "textures": [
+    {
+      "color": [
+        0.11999999731779099,
+        0.11999999731779099,
+        0.11999999731779099
+      ],
+      "id": 1,
+      "name": "dark tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "id": 2,
+      "name": "light tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        0.3499999940395355,
+        0.3499999940395355,
+        0.3499999940395355
+      ],
+      "id": 3,
+      "name": "floor tex",
+      "type": "ColorTexture"
+    }
+  ],
+  "version": 2
+}

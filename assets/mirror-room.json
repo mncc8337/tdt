@@ -1,0 +1,400 @@
+{
+  "camera": {
+    "aperture": 0.019999999552965164,
+    "direction": [
+      0.7017309665679932,
+      -0.16360130906105042,
+      -0.6934033036231995
+    ],
+    "focal_length": 0.7400000095367432,
+    "focus_distance": 2.0,
+    "position": [
+      -0.9039493203163147,
+      0.7565484046936035,
+      0.8493852615356445
+    ]
+  },
+  "global_medium": 0,
+  "materials": [
+    {
+      "id": 8,
+      "medium": null,
+      "name": "white matte",
+      "texture": 2,
+      "type": "Matte"
+    },
+    {
+      "id": 9,
+      "medium": null,
+      "name": "red matte",
+      "texture": 3,
+      "type": "Matte"
+    },
+    {
+      "id": 10,
+      "medium": null,
+      "name": "green matte",
+      "texture": 4,
+      "type": "Matte"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 15.0,
+      "id": 11,
+      "medium": null,
+      "name": "area light",
+      "texture": 5,
+      "type": "Light"
+    },
+    {
+      "id": 23,
+      "medium": null,
+      "name": "copper",
+      "roughness": 0.2800000011920929,
+      "texture": 24,
+      "type": "Metal"
+    },
+    {
+      "id": 26,
+      "medium": null,
+      "name": "red mirror",
+      "roughness": 0.0,
+      "texture": 3,
+      "type": "Metal"
+    },
+    {
+      "id": 27,
+      "medium": null,
+      "name": "green mirror",
+      "roughness": 0.0,
+      "texture": 4,
+      "type": "Metal"
+    },
+    {
+      "id": 28,
+      "medium": null,
+      "name": "mirror",
+      "roughness": 0.0,
+      "texture": 2,
+      "type": "Metal"
+    }
+  ],
+  "mediums": [
+    {
+      "density": 1.0,
+      "id": 0,
+      "ior": 1.0,
+      "name": "vacuum",
+      "sigma_a": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sigma_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "type": "Homogeneous"
+    },
+    {
+      "density": 1.0,
+      "id": 1,
+      "ior": 1.3300000429153442,
+      "name": "glass",
+      "sigma_a": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sigma_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "type": "Homogeneous"
+    }
+  ],
+  "next_id": 29,
+  "objects": [
+    {
+      "geometry": {
+        "path": "teapot.obj"
+      },
+      "id": 22,
+      "material": 23,
+      "name": "teapot",
+      "transform": {
+        "rotation": [
+          0.0,
+          -1.149999976158142,
+          0.0
+        ],
+        "scale": [
+          0.20000000298023224,
+          0.20000000298023224,
+          0.20000000298023224
+        ],
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 16,
+      "material": 28,
+      "name": "back wall",
+      "transform": {
+        "rotation": [
+          1.5707963705062866,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "translation": [
+          0.0,
+          1.0,
+          -1.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 14,
+      "material": 28,
+      "name": "floor",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 15,
+      "material": 28,
+      "name": "ceiling",
+      "transform": {
+        "rotation": [
+          3.1415927410125732,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "translation": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 17,
+      "material": 26,
+      "name": "red wall",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          1.5707963705062866
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "translation": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 18,
+      "material": 27,
+      "name": "green wall",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          -1.5707963705062866
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "translation": [
+          -1.0,
+          1.0,
+          0.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 19,
+      "material": 11,
+      "name": "light",
+      "transform": {
+        "rotation": [
+          3.1415927410125732,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.30000001192092896,
+          1.0,
+          0.20000000298023224
+        ],
+        "translation": [
+          0.0,
+          1.9900000095367432,
+          0.0
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "plane.obj"
+      },
+      "id": 25,
+      "material": 28,
+      "name": "front wall",
+      "transform": {
+        "rotation": [
+          1.5709999799728394,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "translation": [
+          0.0,
+          1.0,
+          1.0
+        ]
+      },
+      "type": "Mesh"
+    }
+  ],
+  "skybox": {
+    "high": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "intensitive": 1.0,
+    "low": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "type": "SimpleSkybox"
+  },
+  "textures": [
+    {
+      "color": [
+        0.7300000190734863,
+        0.7300000190734863,
+        0.7300000190734863
+      ],
+      "id": 2,
+      "name": "white tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        0.6299999952316284,
+        0.06499999761581421,
+        0.05000000074505806
+      ],
+      "id": 3,
+      "name": "red tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        0.14000000059604645,
+        0.44999998807907104,
+        0.09099999815225601
+      ],
+      "id": 4,
+      "name": "green tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "id": 5,
+      "name": "light tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        1.0,
+        0.40167245268821716,
+        0.18627452850341797
+      ],
+      "id": 24,
+      "name": "copper",
+      "type": "ColorTexture"
+    }
+  ],
+  "version": 2
+}

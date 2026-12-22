@@ -112,7 +112,7 @@
     {
       "density": 1.0,
       "id": 0,
-      "ior": null,
+      "ior": 1.33,
       "name": "clear glass",
       "sigma_a": [
         0.0,
@@ -129,7 +129,7 @@
     {
       "density": 0.800000011920929,
       "id": 1,
-      "ior": null,
+      "ior": 1.0,
       "name": "smoke",
       "sigma_a": [
         0.019999999552965164,
@@ -146,7 +146,7 @@
     {
       "density": 1.0,
       "id": 2,
-      "ior": null,
+      "ior": 1.0,
       "name": "vacuum",
       "sigma_a": [
         0.0,
@@ -513,20 +513,8 @@
     },
     {
       "id": 39,
-      "name": "docklands_02_4k",
-      "path": "docklands_02_4k.hdr",
-      "type": "ImageTexture"
-    },
-    {
-      "id": 40,
-      "name": "citrus_orchard_road_puresky_4k",
-      "path": "citrus_orchard_road_puresky_4k.hdr",
-      "type": "ImageTexture"
-    },
-    {
-      "id": 41,
-      "name": "citrus_orchard_road_8k",
-      "path": "citrus_orchard_road_8k.hdr",
+      "name": "citrus_orchard_road_1k",
+      "path": "citrus_orchard_road_1k.hdr",
       "type": "ImageTexture"
     }
   ],

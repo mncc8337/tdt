@@ -1,0 +1,456 @@
+{
+  "camera": {
+    "aperture": 0.019999999552965164,
+    "direction": [
+      -0.3795030415058136,
+      0.16046841442584991,
+      -0.9111681580543518
+    ],
+    "focal_length": 1.4299999475479126,
+    "focus_distance": 1.4299999475479126,
+    "position": [
+      -1.3161431550979614,
+      5.416599273681641,
+      7.0172529220581055
+    ]
+  },
+  "global_medium": 2,
+  "materials": [
+    {
+      "id": 14,
+      "medium": null,
+      "name": "floor mat",
+      "texture": 3,
+      "type": "Matte"
+    },
+    {
+      "id": 15,
+      "medium": null,
+      "name": "wall mat",
+      "texture": 4,
+      "type": "Matte"
+    },
+    {
+      "id": 16,
+      "medium": null,
+      "name": "bunny mat",
+      "texture": 8,
+      "type": "Matte"
+    },
+    {
+      "id": 17,
+      "medium": null,
+      "name": "earth mat",
+      "texture": 11,
+      "type": "Matte"
+    },
+    {
+      "id": 18,
+      "medium": null,
+      "name": "dice mat",
+      "texture": 13,
+      "type": "Matte"
+    },
+    {
+      "id": 19,
+      "medium": null,
+      "name": "gold metal",
+      "roughness": 0.11999999731779099,
+      "texture": 6,
+      "type": "Metal"
+    },
+    {
+      "id": 20,
+      "medium": null,
+      "name": "copper metal",
+      "roughness": 0.3499999940395355,
+      "texture": 7,
+      "type": "Metal"
+    },
+    {
+      "id": 21,
+      "medium": 0,
+      "name": "glass mat",
+      "texture": 9,
+      "type": "Dielectric"
+    },
+    {
+      "id": 22,
+      "medium": 1,
+      "name": "smoke mat",
+      "texture": 10,
+      "type": "FineParticle"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 2.5,
+      "id": 23,
+      "medium": null,
+      "name": "light",
+      "texture": 5,
+      "type": "Light"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 20.0,
+      "id": 24,
+      "medium": null,
+      "name": "sun",
+      "texture": 12,
+      "type": "Light"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 3.0999999046325684,
+      "id": 49,
+      "medium": null,
+      "name": "moon light",
+      "texture": 45,
+      "type": "Light"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 1.0,
+      "id": 50,
+      "medium": null,
+      "name": "venus",
+      "texture": 46,
+      "type": "Light"
+    }
+  ],
+  "mediums": [
+    {
+      "density": 1.0,
+      "id": 0,
+      "ior": 1.3300000429153442,
+      "name": "clear glass",
+      "sigma_a": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sigma_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "type": "Homogeneous"
+    },
+    {
+      "density": 0.800000011920929,
+      "id": 1,
+      "ior": 1.0,
+      "name": "smoke",
+      "sigma_a": [
+        0.019999999552965164,
+        0.019999999552965164,
+        0.019999999552965164
+      ],
+      "sigma_s": [
+        0.029999999329447746,
+        0.029999999329447746,
+        0.029999999329447746
+      ],
+      "type": "Homogeneous"
+    },
+    {
+      "density": 1.0,
+      "id": 2,
+      "ior": 1.0,
+      "name": "vacuum",
+      "sigma_a": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sigma_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "type": "Homogeneous"
+    }
+  ],
+  "next_id": 52,
+  "objects": [
+    {
+      "geometry": {
+        "path": "none"
+      },
+      "id": 51,
+      "material": 24,
+      "name": "sun",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          8.289999961853027,
+          8.289999961853027,
+          8.289999961853027
+        ],
+        "translation": [
+          -42.095001220703125,
+          37.20600128173828,
+          -42.44200134277344
+        ]
+      },
+      "type": "Sphere"
+    },
+    {
+      "geometry": {
+        "path": "stanford-bunny.obj"
+      },
+      "id": 30,
+      "material": 16,
+      "name": "bunny",
+      "transform": {
+        "rotation": [
+          -0.3700000047683716,
+          2.609999895095825,
+          0.3100000023841858
+        ],
+        "scale": [
+          0.11999999731779099,
+          0.11999999731779099,
+          0.11999999731779099
+        ],
+        "translation": [
+          -3.450000047683716,
+          4.769999980926514,
+          4.949999809265137
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "cube-uv.obj"
+      },
+      "id": 33,
+      "material": 18,
+      "name": "dice cube",
+      "transform": {
+        "rotation": [
+          0.36000001430511475,
+          -5.039999961853027,
+          -0.5
+        ],
+        "scale": [
+          0.07000000029802322,
+          0.07000000029802322,
+          0.07000000029802322
+        ],
+        "translation": [
+          -2.700000047683716,
+          4.71999979019165,
+          5.199999809265137
+        ]
+      },
+      "type": "Mesh"
+    },
+    {
+      "geometry": {
+        "path": "none"
+      },
+      "id": 36,
+      "material": 17,
+      "name": "earth",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.5,
+          1.5,
+          1.5
+        ],
+        "translation": [
+          -3.619999885559082,
+          3.4100000858306885,
+          5.300000190734863
+        ]
+      },
+      "type": "Sphere"
+    },
+    {
+      "geometry": {
+        "path": "none"
+      },
+      "id": 44,
+      "material": 49,
+      "name": "moon",
+      "transform": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.9800000190734863,
+          0.9800000190734863,
+          0.9800000190734863
+        ],
+        "translation": [
+          -1.027999997138977,
+          5.580999851226807,
+          2.0429999828338623
+        ]
+      },
+      "type": "Sphere"
+    }
+  ],
+  "skybox": {
+    "high": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "intensitive": 1.690000057220459,
+    "low": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "type": "SimpleSkybox"
+  },
+  "textures": [
+    {
+      "color": [
+        0.550000011920929,
+        0.5299999713897705,
+        0.49000000953674316
+      ],
+      "id": 3,
+      "name": "floor tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        0.10000000149011612,
+        0.11999999731779099,
+        0.1599999964237213
+      ],
+      "id": 4,
+      "name": "wall tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "id": 5,
+      "name": "white tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        0.949999988079071,
+        0.7300000190734863,
+        0.30000001192092896
+      ],
+      "id": 6,
+      "name": "gold tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        0.8500000238418579,
+        0.4000000059604645,
+        0.2199999988079071
+      ],
+      "id": 7,
+      "name": "copper tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        0.8199999928474426,
+        0.800000011920929,
+        0.7400000095367432
+      ],
+      "id": 8,
+      "name": "bunny tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "id": 9,
+      "name": "glass tex",
+      "type": "ColorTexture"
+    },
+    {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "id": 10,
+      "name": "smoke tex",
+      "type": "ColorTexture"
+    },
+    {
+      "id": 11,
+      "name": "earth tex",
+      "path": "earth.jpg",
+      "type": "ImageTexture"
+    },
+    {
+      "id": 12,
+      "name": "sun tex",
+      "path": "sun.jpg",
+      "type": "ImageTexture"
+    },
+    {
+      "id": 13,
+      "name": "dice tex",
+      "path": "dice.png",
+      "type": "ImageTexture"
+    },
+    {
+      "id": 39,
+      "name": "citrus_orchard_road_1k",
+      "path": "citrus_orchard_road_1k.hdr",
+      "type": "ImageTexture"
+    },
+    {
+      "id": 45,
+      "name": "moon",
+      "path": "moon.jpg",
+      "type": "ImageTexture"
+    },
+    {
+      "id": 46,
+      "name": "venus",
+      "path": "venus.jpg",
+      "type": "ImageTexture"
+    }
+  ],
+  "version": 2
+}
